@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Bus Pass Management</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="logo">
+            BusPass
+        </div>
+        <div class="nav-links">
+            <a href="login.html" onclick="logout()">Logout</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        
+        <!-- Smart Alerts Section (New) -->
+        <div id="alertsContainer" style="margin-bottom: 1.5rem;"></div>
+
+        <!-- Monthly Banner -->
+        <div id="monthlyBanner" class="card wide-card" style="display: flex; margin: 0 auto 1.5rem auto; background: linear-gradient(135deg, var(--primary), #1e40af); color: white; padding: 2rem; justify-content: space-between; align-items: center; border-radius: 16px;">
+            <div>
+                <span>Your Active Pass</span>
+                <h2 id="mBannerTitle">Monthly Pass</h2>
+                <div id="mBannerRoute">Route: N/A</div>
+                <div id="mBannerEnd">Valid until: Date</div>
+            </div>
+            <div>
+                <a id="mBannerBtn" href="view-pass.html?show=monthly" class="btn btn-primary" style="background: white; color: var(--primary);">View</a>
+            </div>
+        </div>
+
+        <!-- Daily Banner -->
+        <div id="dailyBanner" class="card wide-card" style="display: flex; margin: 0 auto 2rem auto; background: linear-gradient(135deg, #10b981, #047857); color: white; padding: 2rem; justify-content: space-between; align-items: center; border-radius: 16px;">
+            <div>
+                <span>Your Active Pass</span>
+                <h2 id="dBannerTitle">Daily Pass</h2>
+                <div id="dBannerRoute">Limit: N/A</div>
+                <div id="dBannerEnd">Valid until: Date</div>
+            </div>
+            <div>
+                <a id="dBannerBtn" href="view-pass.html?show=daily" class="btn btn-primary" style="background: white; color: #10b981;">View</a>
+            </div>
+        </div>
+
+        <!-- Options -->
+        <div class="options-grid" style="grid-template-columns: 1fr 1fr;">
+            
+            <a href="monthly-menu.html" class="option-card">
+                <div class="option-icon">📅</div>
+                <h3>Monthly Pass</h3>
+                <p>Apply or renew 30-day pass</p>
+            </a>
+
+            <a href="daily-pass.html" class="option-card">
+                <div class="option-icon">🎫</div>
+                <h3>Daily Pass</h3>
+                <p>Generate 1-day pass</p>
+            </a>
+
+        </div>
+
+        <div style="margin-top: 1.5rem; text-align: center;">
+            <a href="support.html" style="color: var(--primary); font-weight: 600; text-decoration: none; font-size: 0.9rem;">
+                🚩 Need Help? File a Complaint
+            </a>
+        </div>
+
+    </div>
+
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+
+    const user_id = localStorage.getItem("user_id");
+
+    if (!user_id) {
+        alert("Please login first");
+        window.location.href = "login.html";
+        return;
+    }
+
+    try {
+        const res = await fetch('/get_passes', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ user_id: parseInt(user_id) })
+        });
+
+        const data = await res.json();
+        console.log("Fetched passes:", data);
+
+        const dailyPasses = [];
+        const monthlyPasses = [];
+
+        if (data.passes && data.passes.length > 0) {
+            data.passes.forEach(p => {
+                const type = (p.type || "").toLowerCase();
+                const status = (p.status || "").toUpperCase();
+
+                console.log(`Checking pass: ${type}, status: ${status}`);
+
+                if (status !== "ACTIVE" && status !== "PENDING") {
+                    console.warn(`Skipping inactive pass: ${type}, status: ${status}`);
+                    return;
+                }
+
+                if (type === "daily") {
+                    dailyPasses.push(p);
+                } else {
+                    monthlyPasses.push(p);
+                }
+            });
+        }
+
+        const latestDaily = dailyPasses[dailyPasses.length - 1];
+        const latestMonthly = monthlyPasses[monthlyPasses.length - 1];
+
+        // 🔍 DEBUG ALERT FOR USER (Only if they just bought a pass and it's missing)
+        if (data.passes && data.passes.length > 0 && dailyPasses.length === 0 && monthlyPasses.length === 0) {
+             alert("DEBUG: You have passes in DB, but NONE are 'ACTIVE'. Check Admin Dashboard to verify status.");
+        }
+
+        function parseDate(str) {
+            if (!str) return null;
+            const parts = str.split('-');
+            return new Date(parts[0], parts[1]-1, parts[2], 23, 59, 59);
+        }
+
+        // DAILY BANNER
+        if (latestDaily) {
+            const isPending = latestDaily.status.toUpperCase() === "PENDING";
+            console.log("Showing Daily Banner", isPending ? "(Pending)" : "(Active)");
+            document.getElementById("dailyBanner").style.display = "flex";
+            document.getElementById("dBannerRoute").textContent = "Route: " + (latestDaily.route || "N/A");
+            document.getElementById("dBannerEnd").textContent = "Valid until: " + latestDaily.expiry_date;
+            document.getElementById("dBannerTitle").innerHTML = isPending ? `Daily Pass (Pending Approval)` : `Daily Pass (Active)`;
+            document.getElementById("dBannerBtn").textContent = isPending ? "View (Pending)" : "View";
+            document.getElementById("dailyBanner").style.opacity = isPending ? "0.8" : "1";
+        } else {
+            console.log("Hiding Daily Banner");
+            document.getElementById("dailyBanner").style.display = "none";
+        }
+
+        // MONTHLY BANNER
+        if (latestMonthly) {
+            const isPending = latestMonthly.status.toUpperCase() === "PENDING";
+            console.log("Showing Monthly Banner", isPending ? "(Pending)" : "(Active)");
+            document.getElementById("monthlyBanner").style.display = "flex";
+            document.getElementById("mBannerRoute").textContent = "Route: " + (latestMonthly.route || "N/A");
+            document.getElementById("mBannerEnd").textContent = "Valid until: " + latestMonthly.expiry_date;
+            document.getElementById("mBannerTitle").innerHTML =
+                `${latestMonthly.type || "Monthly"} Pass ${isPending ? "(Pending Approval)" : "(Active)"}`;
+            document.getElementById("mBannerBtn").textContent = isPending ? "View (Pending)" : "View";
+            document.getElementById("monthlyBanner").style.opacity = isPending ? "0.8" : "1";
+        } else {
+            console.log("Hiding Monthly Banner");
+            document.getElementById("monthlyBanner").style.display = "none";
+        }
+        // SMART ALERTS LOGIC (Prioritized: Only show ONE best alert)
+        const alertsContainer = document.getElementById("alertsContainer");
+        alertsContainer.innerHTML = "";
+
+        const allPasses = data.passes || [];
+        let activeAlertFound = false;
+
+        // 🟢 1. Check for Critical Alerts (Expiring Soon)
+        for (const p of allPasses) {
+            const status = (p.status || "").toUpperCase();
+            if (status !== "ACTIVE") continue;
+            
+            const expiry = parseDate(p.expiry_date);
+            const daysLeft = expiry ? Math.ceil((expiry - new Date()) / (1000 * 60 * 60 * 24)) : null;
+            
+            if (daysLeft !== null && daysLeft <= 3 && daysLeft >= 0) {
+                addAlert(`⚠️ Your pass expires in **${daysLeft} days**. Renew now to avoid interruption!`, "#fffbeb", "#92400e", "1px solid #fde68a");
+                activeAlertFound = true;
+                break;
+            }
+        }
+
+        // 🟠 2. If no critical alert, check for Pending Applications
+        if (!activeAlertFound) {
+            for (const p of allPasses) {
+                if ((p.status || "").toUpperCase() === "PENDING") {
+                    addAlert(`⏳ Your ${p.category || 'Monthly'} Pass application is **under review**.`, "#f1f5f9", "#0f172a", "1px solid #e2e8f0");
+                    activeAlertFound = true;
+                    break;
+                }
+            }
+        }
+
+        // 🔴 3. Check for Rejected Applications
+        if (!activeAlertFound) {
+            for (const p of allPasses) {
+                if ((p.status || "").toUpperCase() === "REJECTED") {
+                    addAlert(`❌ Your ${p.category || 'Monthly'} Pass application was **REJECTED**. Please check your documents and <a href="monthly-menu.html" style="color:inherit; font-weight:800; text-decoration:underline;">apply again</a>.`, "#fef2f2", "#991b1b", "1px solid #fecaca");
+                    activeAlertFound = true;
+                    break;
+                }
+            }
+        }
+
+        // 🔵 3. If no pending or critical, show Welcome/Active (Only if not dismissed)
+        if (!activeAlertFound && !localStorage.getItem('alert_welcome_dismissed')) {
+            for (const p of allPasses) {
+                if ((p.status || "").toUpperCase() === "ACTIVE") {
+                    addAlert(`🎉 Your pass is **Active**! You're ready to travel.`, "#f0fdf4", "#166534", "1px solid #bbf7d0");
+                    activeAlertFound = true;
+                    break;
+                }
+            }
+        }
+
+        function addAlert(msg, bg, color, border) {
+            const div = document.createElement("div");
+            div.style.cssText = `padding: 1rem; background: ${bg}; color: ${color}; border: ${border}; border-radius: 12px; margin-bottom: 0.75rem; font-size: 0.9rem; position: relative; animation: slideIn 0.3s ease-out;`;
+            div.innerHTML = msg;
+            alertsContainer.appendChild(div);
+        }
+
+    } catch (err) {
+        console.error("Error:", err);
+        alert("Server error connecting to: " + '/get_passes');
+    }
+
+});
+
+function logout() {
+    localStorage.clear();
+}
+
+// Keyframe for alert animation
+const style = document.createElement('style');
+style.innerHTML = `
+    @keyframes slideIn {
+        from { transform: translateY(-10px); opacity: 0; }
+        to { transform: translateY(0); opacity: 1; }
+    }
+`;
+document.head.appendChild(style);
+</script>
+</body>
+</html>
