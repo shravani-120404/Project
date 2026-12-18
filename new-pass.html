@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New Pass - Bus Pass Management</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+	<!-- Razorpay Checkout SDK -->
+	<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path
+                    d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2" />
+                <circle cx="7" cy="17" r="2" />
+                <path d="M9 17h6" />
+                <circle cx="17" cy="17" r="2" />
+            </svg>
+            BusPass
+        </div>
+        <div class="nav-links">
+            <a href="pass-action.html">Back</a>
+        </div>
+    </nav>
+    <div class="container center-layout" style="align-items: flex-start; margin-top: 2rem;">
+        <div class="card wide-card">
+            <h2 class="card-title">Apply for New <span id="newPassTypeHeader"></span> Pass</h2>
+            <p class="card-subtitle">Please provide your travel and documentation details for verification.</p>
+            <form onsubmit="handleNewPassSubmit(event)">
+                <!-- Travel Details Section -->
+                <h3 style="margin-bottom: 1rem; font-size: 1.1rem;">Travel Information</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Bus Number</label>
+                        <select class="form-control" id="routeSelect" required onchange="handleRouteSelection(this)">
+                            <option value="">Loading routes...</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Source Station</label>
+                        <input type="text" class="form-control" id="srcCity" placeholder="Starting point" required style="background-color: #f1f5f9;">
+                    </div>
+                    <div class="form-group">
+                        <label>Destination Station</label>
+                        <input type="text" class="form-control" id="destCity" placeholder="Ending point" required style="background-color: #f1f5f9;">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>User Category</label>
+                        <select class="form-control" id="userCategory" required onchange="calcNewEndDate()">
+                            <option value="Commuter">Daily Commuter (Standard)</option>
+                            <option value="Student">Student (50% Off)</option>
+                            <option value="Senior">Senior Citizen (40% Off)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Pass Duration</label>
+                        <select class="form-control" id="passDuration" required onchange="calcNewEndDate()">
+                            <option value="1">1 Month</option>
+                            <option value="3">3 Months</option>
+                            <option value="6">6 Months</option>
+                            <option value="12">1 Year</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Calculated Fare (₹)</label>
+                        <input type="text" class="form-control" id="calcFare" value="₹ 750" readonly
+                            style="background-color: #f1f5f9; color: var(--primary); font-weight: 700;">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Start Date</label>
+                        <input type="date" class="form-control" id="startNewDate" required onchange="calcNewEndDate()">
+                    </div>
+                    <div class="form-group">
+                        <label>Calculated End Date</label>
+                        <input type="date" class="form-control" id="endNewDate" readonly
+                            style="background-color: #f1f5f9;">
+                    </div>
+                </div>
+                <hr style="border:0; border-top:1px solid var(--border); margin: 2rem 0;">
+                <!-- Document Checklist Section dynamically injected via JS -->
+                <h3 style="margin-bottom: 1rem; font-size: 1.1rem;">Personal & Document Details</h3>
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">
+                    Please provide your details and upload the specific documents in the required formats.
+                </p>
+                <div id="dynamicDocList" class="doc-list" style="background: none; border: none; padding: 0;">
+                    <!-- Checklists injected here based on category -->
+                </div>
+                <button type="submit" class="btn btn-primary" id="submitBtn" style="margin-top: 1rem;">Submit & Upload</button>
+                
+                <div class="progress-container" id="progressContainer">
+                    <div class="progress-bar" id="progressBar"></div>
+                </div>
+                <div class="progress-text" id="progressText">Uploading... 0%</div>
+            </form>
+        </div>
+    </div>
+    <script src="script.js"></script>
+	<script>
+	function calcNewEndDate() {
+    const startInput = document.getElementById('startNewDate');
+    const endInput = document.getElementById('endNewDate');
+    const durationSelect = document.getElementById('passDuration');
+    const fareInput = document.getElementById('calcFare');
+    const category = document.getElementById('userCategory').value;
+
+    // Show/Hide Bonafide based on category
+    const bonGroup = document.getElementById('bonafideGroup');
+    if (bonGroup) {
+        if (category === "Student") {
+            bonGroup.style.display = "flex";
+            document.getElementById('bonafide').required = true;
+        } else {
+            bonGroup.style.display = "none";
+            document.getElementById('bonafide').required = false;
+        }
+    }
+
+    const startDate = new Date(startInput.value);
+			const months = parseInt(durationSelect.value);
+
+			if (!startInput.value) {
+				endInput.value = '';
+				return;
+			}
+
+			// Calculate end date
+			const endDate = new Date(startDate);
+			endDate.setMonth(endDate.getMonth() + months);
+			endDate.setDate(endDate.getDate() - 1); // last day inclusive
+			const yyyy = endDate.getFullYear();
+			const mm = String(endDate.getMonth() + 1).padStart(2, '0');
+			const dd = String(endDate.getDate()).padStart(2, '0');
+			endInput.value = `${yyyy}-${mm}-${dd}`;
+
+			// Update fare dynamically
+			let farePerMonth = 750;
+            
+            if (category === "Student") farePerMonth = 375; // 50% discount
+            else if (category === "Senior") farePerMonth = 450; // 40% discount
+
+			fareInput.value = '₹ ' + (farePerMonth * months);
+		}
+	// Example: dynamically show documents to upload
+	function loadDocumentChecklist() {
+		const docList = document.getElementById('dynamicDocList');
+		docList.innerHTML = `
+			<div class="form-row">
+				<div class="form-group">
+					<label>Full Name</label>
+					<input type="text" id="fullName" class="form-control" placeholder="Enter your full name" required>
+				</div>
+				<div class="form-group">
+					<label>Age</label>
+					<input type="number" id="userAge" class="form-control" placeholder="Enter your age" min="1" max="120" required>
+				</div>
+			</div>
+			<div class="form-row">
+				<div class="form-group">
+					<label>ID Proof (PDF/JPG)</label>
+					<input type="file" id="idProof" class="form-control" accept=".pdf,.jpg,.jpeg,.png" required>
+				</div>
+				<div class="form-group">
+					<label>Photo (JPG/PNG)</label>
+					<input type="file" id="photo" class="form-control" accept=".jpg,.jpeg,.png" required>
+				</div>
+			</div>
+            <div class="form-row" id="bonafideGroup" style="display: none;">
+                <div class="form-group">
+                    <label>Bonafide Certificate (PDF/JPG)</label>
+                    <input type="file" id="bonafide" class="form-control" accept=".pdf,.jpg,.jpeg,.png">
+                </div>
+            </div>
+		`;
+	}
+
+// Dynamic routes loader
+async function loadBusRoutes() {
+    try {
+        const res = await fetch("/get_routes");
+        const data = await res.json();
+        const sel = document.getElementById('routeSelect');
+        if (data.routes && data.routes.length > 0) {
+            sel.innerHTML = '<option value="">Select a Route</option>';
+            data.routes.forEach(r => {
+                const opt = document.createElement('option');
+                opt.value = r.number;
+                opt.textContent = `${r.number} - ${r.description}`;
+                sel.appendChild(opt);
+            });
+        }
+    } catch (e) { console.error("Route load error:", e); }
+}
+
+// Call on page load
+window.addEventListener('DOMContentLoaded', () => {
+	document.getElementById('newPassTypeHeader').textContent = "Monthly"; 
+    loadBusRoutes();
+    loadDocumentChecklist();
+    calcNewEndDate(); // initialize end date if start date is prefilled
+});
+		
+function handleRouteSelection(select) {
+    console.log("Selected route:", select.value);
+}
+		
+async function handleNewPassSubmit(e) {
+    e.preventDefault(); // prevent page reload
+
+    const btn = document.getElementById('submitBtn');
+    const progressContainer = document.getElementById('progressContainer');
+    const progressBar = document.getElementById('progressBar');
+    const progressText = document.getElementById('progressText');
+
+    // Disable button
+    btn.disabled = true;
+    btn.style.opacity = "0.7";
+
+    // Get values from the form
+	const routeSelect = document.getElementById('routeSelect');
+	if (!routeSelect.value) {
+		alert("❌ Please select a route");
+		return;
+	}
+
+	const routeText = routeSelect.options[routeSelect.selectedIndex].text;
+	const routeValue = routeSelect.value;
+	const busId = routeSelect.value;
+    const srcCity = document.getElementById('srcCity').value;
+    const destCity = document.getElementById('destCity').value;
+    const startDate = document.getElementById('startNewDate').value;
+    const endDate = document.getElementById('endNewDate').value;
+	const fare = parseInt(document.getElementById('calcFare').value.replace(/\D/g,'')) || 0;
+    const passType = document.getElementById('newPassTypeHeader').textContent;
+    const name = document.getElementById('fullName').value || "User";
+    const age = document.getElementById('userAge').value || "N/A";
+    
+    // Document files
+    const idProofFile = document.getElementById('idProof').files[0];
+    const photoFile = document.getElementById('photo').files[0];
+    const bonafideFile = document.getElementById('bonafide')?.files[0];
+
+    const rawUserId = localStorage.getItem('user_id');
+    const userId = parseInt(rawUserId);
+
+    if (!userId) {
+        alert("❌ Login session expired. Please login again.");
+        window.location.href = "login.html";
+        return;
+    }
+
+    // Map Duration to Pass Type ID from our Database (2=30d, 4=90d, 5=180d, 6=365d)
+    const months = parseInt(document.getElementById('passDuration').value);
+    let passTypeId = 2; // Default 1 month
+    if (months === 3) passTypeId = 4;
+    else if (months === 6) passTypeId = 5;
+    else if (months === 12) passTypeId = 6;
+    
+    // Override if it's somehow a Daily flow
+    if(passType === "Daily") passTypeId = 1;
+    
+	if (!passTypeId) {
+		alert("❌ Pass type mapping failed!");
+		btn.disabled = false;
+		btn.style.opacity = "1";
+		return;
+	}
+    // Show progress bar
+    progressContainer.style.display = 'block';
+    progressText.style.display = 'block';
+    progressBar.style.width = '0%';
+    progressText.textContent = 'Uploading documents... 0%';
+
+    // Simulate upload progress
+    let progress = 0;
+    await new Promise(resolve => {
+        const interval = setInterval(() => {
+            progress += 30;
+            if (progress >= 100) {
+                progress = 100;
+                clearInterval(interval);
+                progressBar.style.width = '100%';
+                progressText.textContent = 'Upload Complete! Redirecting to Payment...';
+                resolve();
+            } else {
+                progressBar.style.width = progress + '%';
+                progressText.textContent = 'Uploading documents... ' + progress + '%';
+            }
+        }, 30);
+    });
+
+    // Create Razorpay order
+    try {
+        const orderRes = await fetch("http://localhost:8082/create_order", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ amount: fare })
+        });
+        const orderData = await orderRes.json();
+        if (!orderData.id) throw new Error("Failed to create payment order");
+
+        const options = {
+            key: "rzp_test_Sb2dBaPnpbC1Wk",
+            amount: fare * 100,
+            currency: "INR",
+            name: "BusPass New Pass",
+            order_id: orderData.id,
+            handler: async function(response) {
+                // Send verification to backend
+                const formData = new FormData();
+                formData.append("user_id", userId);
+                formData.append("bus_id", 1);
+                formData.append("pass_type_id", passTypeId);
+                formData.append("amount", fare);
+                formData.append("razorpay_order_id", response.razorpay_order_id);
+                formData.append("razorpay_payment_id", response.razorpay_payment_id);
+                formData.append("razorpay_signature", response.razorpay_signature);
+                formData.append("applicant_name", name);
+                formData.append("age", parseInt(age));
+                formData.append("route", routeText);
+                formData.append("category", document.getElementById('userCategory').value);
+                
+                // Add files
+                if (idProofFile) formData.append("id_proof", idProofFile);
+                if (photoFile) formData.append("photo", photoFile);
+                if (bonafideFile) formData.append("bonafide", bonafideFile);
+
+                const verifyRes = await fetch("http://localhost:8082/verify_payment", {
+                    method: "POST",
+                    body: formData
+                });
+                const verifyData = await verifyRes.json();
+                if (verifyData.message) {
+                    alert("✅ Payment successful & pass created!");
+                    window.location.href = "dashboard.html";
+                } else {
+                    alert("❌ " + (verifyData.error || "Payment verification failed"));
+                    btn.disabled = false;
+                    btn.style.opacity = "1";
+                }
+            },
+            prefill: { name: name },
+            theme: { color: "#3399cc" }
+        };
+
+        const rzp = new Razorpay(options);
+        rzp.open();
+    } catch (err) {
+        alert("❌ Payment failed: " + err.message);
+        btn.disabled = false;
+        btn.style.opacity = "1";
+    }
+}
+</script>
+</body>
+</html> 
