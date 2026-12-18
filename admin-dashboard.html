@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manager Portal - Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* ===== Stats Grid ===== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.25rem;
+            margin-bottom: 2rem;
+        }
+        .stat-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 4px;
+        }
+        .stat-card:nth-child(1)::before { background: var(--primary); }
+        .stat-card:nth-child(2)::before { background: #10b981; }
+        .stat-card:nth-child(3)::before { background: #f59e0b; }
+        .stat-card:nth-child(4)::before { background: #8b5cf6; }
+        .stat-label { font-size: 0.8rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; margin-bottom: 0.5rem; }
+        .stat-value { font-size: 2rem; font-weight: 800; color: var(--text-main); }
+        .stat-icon { position: absolute; top: 1.25rem; right: 1.25rem; font-size: 1.75rem; opacity: 0.25; }
+
+        /* ===== Tab Navigation ===== */
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(4px);
+        }
+        .modal-content {
+            background: white;
+            margin: 5% auto;
+            padding: 2rem;
+            border-radius: var(--radius);
+            max-width: 600px;
+            width: 90%;
+            box-shadow: var(--shadow-hover);
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 1rem;
+        }
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .detail-label {
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+        .detail-value {
+            font-weight: 500;
+            color: var(--text-main);
+        }
+        .doc-preview-list {
+            margin-top: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        .doc-item {
+            padding: 1rem;
+            background: var(--surface);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            border: 1px solid var(--border);
+        }
+        .hidden {
+            display: none !important;
+        }
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            border-bottom: 2px solid var(--border);
+            margin-bottom: 1.5rem;
+        }
+        .tab-btn {
+            padding: 0.75rem 1.5rem;
+            background: none;
+            border: none;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -2px;
+            transition: all 0.2s;
+        }
+        .tab-btn.active {
+            color: var(--primary);
+            border-bottom: 3px solid var(--primary);
+        }
+        .tab-btn:hover:not(.active) {
+            color: var(--text-main);
+        }
+
+        /* ===== Dynamic Tables ===== */
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .admin-table th, .admin-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.9rem;
+        }
+        .admin-table th {
+            background-color: var(--surface);
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+        .admin-table tr:hover td { background: #f8fafc; }
+        .badge {
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .badge-active { background: #d1fae5; color: #065f46; border: 1px solid #059669; }
+        .badge-expired { background: #fee2e2; color: #991b1b; border: 1px solid #dc2626; }
+        .badge-rejected { background: #450a0a; color: #ffffff; border: 1px solid #000000; }
+        .badge-pending { background-color: #f8fafc; color: #0f172a; border: 1px solid #0f172a; }
+        .badge-paid { background-color: #dbeafe; color: #1e3a8a; }
+
+        .loading, .error { text-align: center; padding: 3rem; color: var(--text-muted); }
+        .error { color: #dc2626; font-weight: 600; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+            Manager Portal
+        </div>
+        <div class="nav-links">
+            <a href="login.html" onclick="localStorage.clear()">Admin Logout</a>
+        </div>
+    </nav>
+    <div class="container">
+        <div class="page-header" style="text-align: left; margin-bottom: 2rem;">
+            <h1 class="page-title" style="font-size: 1.8rem;">Database Overview</h1>
+            <p class="page-desc" style="margin: 0;">Supervisory view of all system records: users, passes, and payments.</p>
+        </div>
+
+        <div id="loader" class="loading">Loading database entries...</div>
+        <div id="error" class="error" style="display:none;"></div>
+
+        <div id="mainContent" style="display: none;">
+            <!-- Stats -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">👥</div>
+                    <div class="stat-label">Total Users</div>
+                    <div class="stat-value" id="statUsers">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🎫</div>
+                    <div class="stat-label">Total Passes</div>
+                    <div class="stat-value" id="statPasses">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">✅</div>
+                    <div class="stat-label">Active Passes</div>
+                    <div class="stat-value" id="statActive">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">💰</div>
+                    <div class="stat-label">Total Revenue</div>
+                    <div class="stat-value" id="statRevenue">₹0</div>
+                </div>
+            </div>
+
+            <div class="card wide-card" style="max-width: 1200px; padding: 2rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; gap: 1rem; flex-wrap: wrap;">
+                    <div style="position: relative; flex-grow: 1; max-width: 400px;">
+                        <input type="text" id="adminSearch" placeholder="🔍 Search across database..." 
+                               onkeyup="filterTables(this.value)"
+                               style="width: 100%; padding: 0.75rem 1rem; border: 1.5px solid var(--border); border-radius: 8px; font-size: 0.9rem;">
+                    </div>
+                    <button onclick="window.location.href='/admin/export_passes_csv'" 
+                            style="padding: 0.75rem 1.25rem; background: #0f172a; color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 0.5rem;">
+                        📥 Export All Passes (CSV)
+                    </button>
+                </div>
+                <div class="tabs">
+                    <button class="tab-btn" onclick="switchTab('analytics')">📊 Visual Analytics</button>
+                    <button class="tab-btn" onclick="switchTab('users')">Registered Users</button>
+                    <button class="tab-btn" onclick="switchTab('routes')">Bus Routes</button>
+                    <button class="tab-btn" onclick="switchTab('complaints')">Complaints</button>
+                    <button class="tab-btn" onclick="switchTab('payments')">Payments</button>
+                </div>
+
+                <!-- Analytics Tab -->
+                <div id="tab-analytics" class="tab-content">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 1rem;">
+                        <div class="card" style="max-width: 100%; padding: 1.5rem;">
+                            <h3 style="margin-bottom: 1rem; font-size: 1rem;">Revenue Trends (Last 30 Days)</h3>
+                            <canvas id="revenueChart"></canvas>
+                        </div>
+                        <div class="card" style="max-width: 100%; padding: 1.5rem;">
+                            <h3 style="margin-bottom: 1rem; font-size: 1rem;">Pass Category Split</h3>
+                            <canvas id="categoryChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="card" style="max-width: 100%; padding: 1.5rem; margin-top: 2rem;">
+                        <h3 style="margin-bottom: 1rem; font-size: 1rem;">Route Popularity</h3>
+                        <canvas id="routeChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Passes Tab -->
+                <div id="tab-passes" class="tab-content active">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Applicant</th>
+                                <th>Email</th>
+                                <th>Age</th>
+                                <th>Documents</th>
+                                <th>Pass Category</th>
+                                <th>Route / Plan</th>
+                                <th>Validity Dates</th>
+                                <th>Status</th>
+                                <th>Admin Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="passesBody"></tbody>
+                    </table>
+                </div>
+
+                <!-- Routes Tab (New) -->
+                <div id="tab-routes" class="tab-content">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Route #</th>
+                                <th>Route Description</th>
+                            </tr>
+                        </thead>
+                        <tbody id="routesBody"></tbody>
+                    </table>
+                </div>
+
+                <!-- Complaints Tab (New) -->
+                <div id="tab-complaints" class="tab-content">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Subject</th>
+                                <th>Message</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="complaintsBody"></tbody>
+                    </table>
+                </div>
+
+                <!-- Users Tab -->
+                <div id="tab-users" class="tab-content">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>User ID</th>
+                                <th>Username</th>
+                                <th>Email Address</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersBody"></tbody>
+                    </table>
+                </div>
+
+                <!-- Payments Tab -->
+                <div id="tab-payments" class="tab-content">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Payer Name</th>
+                                <th>Amount</th>
+                                <th>Payment Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="paymentsBody"></tbody>
+                    </table>
+                </div>
+
+            </div>
+        </div>
+    <!-- Pass Details Modal -->
+    <div id="passModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Pass Details</h3>
+                <button onclick="closeModal()" style="background:none; border:none; font-size:1.5rem; cursor:pointer; color:var(--text-muted);">&times;</button>
+            </div>
+            <div id="modalDetails">
+                <!-- Populated via JS -->
+            </div>
+            <div style="margin-top:2rem; text-align:right;">
+                <button class="btn btn-secondary" onclick="closeModal()" style="width:auto;">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Admin Auth Check
+        if (localStorage.getItem('role') !== 'admin') {
+            alert('Admin access required.');
+            window.location.href = 'login.html';
+        }
+
+        // Tab Switching Logic
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById('tab-' + tabId).classList.add('active');
+        }
+
+        // Data Fetching
+        window.allPasses = []; // Global store
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                const res = await fetch('/admin/report');
+                if (!res.ok) throw new Error('Failed to fetch data');
+                const data = await res.json();
+                window.allPasses = data.all_passes || [];
+
+                // 1. Populate Stats
+                document.getElementById('statUsers').textContent = data.total_users;
+                document.getElementById('statPasses').textContent = data.total_passes;
+                document.getElementById('statActive').textContent = data.active_passes;
+                document.getElementById('statRevenue').textContent = '₹' + Number(data.total_revenue).toLocaleString('en-IN');
+
+                // 2. Populate Passes
+                const passesBody = document.getElementById('passesBody');
+                if (!data.all_passes || data.all_passes.length === 0) {
+                    passesBody.innerHTML = '<tr><td colspan="9" style="text-align:center;">No passes issued</td></tr>';
+                } else {
+                    passesBody.innerHTML = data.all_passes.map(p => {
+                        const status = p.status.toUpperCase();
+                        let bClass = 'badge-expired';
+                        if(status === 'ACTIVE') bClass = 'badge-active';
+                        else if(status === 'PENDING') bClass = 'badge-paid';
+                        else if(status === 'REJECTED') bClass = 'badge-rejected';
+                        
+                        const actions = status === 'PENDING' ? `
+                            <div style="display:flex; gap:0.5rem;">
+                                <button onclick="approvePass(${p.id})" style="padding:4px 10px; background:#000; color:white; border:none; border-radius:4px; cursor:pointer; font-size:0.75rem; font-weight:700;">APPROVE</button>
+                                <button onclick="rejectPass(${p.id})" style="padding:4px 10px; background:#ef4444; color:white; border:none; border-radius:4px; cursor:pointer; font-size:0.75rem;">REJECT</button>
+                            </div>
+                        ` : '-';
+
+                        const category = p.category || 'Standard';
+                        let cClass = 'badge-active'; // Commuter
+                        if (category === 'Student') cClass = 'badge-paid'; // Green/Success
+                        else if (category === 'Senior') cClass = 'badge-expired'; // Orange/Warning
+
+                        return `
+                            <tr>
+                                <td><strong>${p.applicant_name || 'N/A'}</strong></td>
+                                <td><span style="font-size:0.85rem; color:var(--text-muted);">${p.email || '-'}</span></td>
+                                <td><strong>${p.age || 'N/A'}</strong></td>
+                                <td>
+                                    <button onclick='viewPassDetails(${p.id})' class="btn btn-secondary" style="padding:4px 8px; font-size:0.7rem; width:auto; border-color:var(--primary); color:var(--primary);">
+                                        Click to View Documents
+                                    </button>
+                                </td>
+                                <td><span class="badge ${cClass}" style="font-size:0.7rem; text-transform:uppercase;">${category}</span></td>
+                                <td>${p.route || '-'}</td>
+                                <td><span style="font-size:0.8rem;">${p.issue_date}</span><br><small style="color:var(--text-muted);">ends ${p.expiry_date}</small></td>
+                                <td><span class="badge ${bClass}">${status}</span></td>
+                                <td>${actions}</td>
+                            </tr>
+                        `;
+                    }).join('');
+                }
+
+                // 2b. Populate Complaints
+                const complaintsBody = document.getElementById('complaintsBody');
+                const complaintsRes = await fetch('/admin/get_complaints');
+                const complaintsData = await complaintsRes.json();
+                if (!complaintsData.complaints || complaintsData.complaints.length === 0) {
+                    complaintsBody.innerHTML = '<tr><td colspan="6" style="text-align:center;">No complaints found</td></tr>';
+                } else {
+                    complaintsBody.innerHTML = complaintsData.complaints.map(c => `
+                        <tr>
+                            <td><strong>${c.username}</strong></td>
+                            <td>${c.subject}</td>
+                            <td style="max-width:200px; overflow:hidden; text-overflow:ellipsis;">${c.message}</td>
+                            <td>${c.date}</td>
+                            <td><span class="badge ${c.status === 'Resolved' ? 'badge-active' : 'badge-paid'}">${c.status}</span></td>
+                            <td>
+                                ${c.status === 'Open' ? `<button onclick="resolveComplaint(${c.id})" style="padding:2px 8px; background:var(--primary); color:white; border:none; border-radius:4px; cursor:pointer; font-size:0.75rem;">Resolve</button>` : '-'}
+                            </td>
+                        </tr>
+                    `).join('');
+                }
+
+                // 3. Populate Users
+                const usersBody = document.getElementById('usersBody');
+                if (!data.all_users || data.all_users.length === 0) {
+                    usersBody.innerHTML = '<tr><td colspan="3" style="text-align:center;">No registered users</td></tr>';
+                } else {
+                    usersBody.innerHTML = data.all_users.map(u => `
+                        <tr>
+                            <td>#${u.id}</td>
+                            <td><strong>${u.username}</strong></td>
+                            <td>${u.email}</td>
+                        </tr>
+                    `).join('');
+                }
+
+                // 4. Populate Payments
+                const paymentsBody = document.getElementById('paymentsBody');
+                if (!data.all_payments || data.all_payments.length === 0) {
+                    paymentsBody.innerHTML = '<tr><td colspan="4" style="text-align:center;">No payments recorded</td></tr>';
+                } else {
+                    paymentsBody.innerHTML = data.all_payments.map(p => `
+                        <tr>
+                            <td><strong>${p.username}</strong></td>
+                            <td>₹${p.amount}</td>
+                            <td>${p.payment_date}</td>
+                            <td><span class="badge badge-paid">${p.status}</span></td>
+                        </tr>
+                    `).join('');
+                }
+
+                // 5. Populate Routes
+                const routesBody = document.getElementById('routesBody');
+                if (!data.all_routes || data.all_routes.length === 0) {
+                    routesBody.innerHTML = '<tr><td colspan="2" style="text-align:center;">No routes defined</td></tr>';
+                } else {
+                    routesBody.innerHTML = data.all_routes.map(r => `
+                        <tr>
+                            <td><strong>${r.number}</strong></td>
+                            <td>${r.description}</td>
+                        </tr>
+                    `).join('');
+                }
+
+                document.getElementById('loader').style.display = 'none';
+                document.getElementById('mainContent').style.display = 'block';
+
+                // 6. Initialize Charts
+                if (data.analytics) {
+                    initCharts(data.analytics);
+                }
+
+            } catch (err) {
+                console.error(err);
+                document.getElementById('loader').style.display = 'none';
+                const el = document.getElementById('error');
+                el.style.display = 'block';
+                el.textContent = 'Connection to server failed. Ensure Python server is running.';
+            }
+        });
+
+        function closeModal() {
+            document.getElementById('passModal').style.display = 'none';
+        }
+
+        window.viewPassDetails = function(passId) {
+            try {
+                const p = window.allPasses.find(pass => pass.id === passId);
+                console.log("Viewing pass:", p);
+                if (!p) {
+                    alert("Error: Pass data not found in local store (ID: " + passId + ")");
+                    return;
+                }
+
+                const modal = document.getElementById('passModal');
+                const details = document.getElementById('modalDetails');
+                
+                if (!modal || !details) {
+                    alert("Error: Modal elements missing from DOM");
+                    return;
+                }
+
+                modal.style.display = 'block';
+                
+                details.innerHTML = `
+                    <div class="detail-row"><span class="detail-label">Applicant:</span><span class="detail-value">${(p.applicant_name || 'N/A')}</span></div>
+                    <div class="detail-row"><span class="detail-label">Age:</span><span class="detail-value">${(p.age || 'N/A')}</span></div>
+                    <div class="detail-row"><span class="detail-label">Category:</span><span class="detail-value">${(p.category || 'Standard')}</span></div>
+                    <div class="detail-row"><span class="detail-label">Email:</span><span class="detail-value">${(p.email || '-')}</span></div>
+                    <div class="detail-row"><span class="detail-label">Route:</span><span class="detail-value">${(p.route || 'N/A')}</span></div>
+                    <div class="detail-row"><span class="detail-label">Issue/Expiry:</span><span class="detail-value">${p.issue_date} to ${p.expiry_date}</span></div>
+                    
+                    <h4 style="margin: 1.5rem 0 0.75rem; font-size:0.9rem; text-transform:uppercase; color:var(--primary);">Uploaded Documents (Click to View)</h4>
+                    <div class="doc-preview-list">
+                        ${p.docs ? `
+                            <div class="doc-item">
+                                <span style="font-size:1.5rem;">🆔</span>
+                                <div style="flex:1;">
+                                    <div style="font-size:0.85rem; font-weight:600;">ID Proof</div>
+                                    <a href="/uploads/${p.docs.id_proof}" target="_blank" style="font-size:0.75rem; color:var(--primary); text-decoration:underline;">View: ${p.docs.id_proof}</a>
+                                </div>
+                            </div>
+                            <div class="doc-item">
+                                <span style="font-size:1.5rem;">📷</span>
+                                <div style="flex:1;">
+                                    <div style="font-size:0.85rem; font-weight:600;">Applicant Photo</div>
+                                    <div style="margin-top: 5px;">
+                                    <img src="/uploads/${p.docs.photo}" style="max-width: 150px; max-height: 150px; border-radius: 4px; border: 1px solid var(--border); display: block;" 
+                                         onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                                    <div style="display:none; padding:10px; background:#f1f5f9; border-radius:4px; font-size:0.75rem; color:var(--text-muted);">
+                                        (Image file not found on server)
+                                    </div>
+                                </div>
+                                <a href="/uploads/${p.docs.photo}" target="_blank" style="font-size:0.75rem; color:var(--primary); text-decoration:underline; display:block; margin-top:5px;">Full Image: ${p.docs.photo}</a>
+                                </div>
+                            </div>
+                            ${(p.docs.bonafide && p.docs.bonafide !== 'N/A') ? `
+                                <div class="doc-item">
+                                    <span style="font-size:1.5rem;">🎓</span>
+                                    <div style="flex:1;">
+                                        <div style="font-size:0.85rem; font-weight:600;">Bonafide Certificate</div>
+                                        <a href="/uploads/${p.docs.bonafide}" target="_blank" style="font-size:0.75rem; color:var(--primary); text-decoration:underline;">View Certificate: ${p.docs.bonafide}</a>
+                                    </div>
+                                </div>
+                            ` : ''}
+                        ` : '<p style="color:var(--text-muted);">No documents uploaded for this application.</p>'}
+                    </div>
+                `;
+            } catch (e) {
+                console.error("viewPassDetails error:", e);
+                alert("JavaScript Error: " + e.message);
+            }
+        }
+
+        async function approvePass(id) {
+            if (!confirm("Approve this bus pass?")) return;
+            const res = await fetch('/admin/approve_pass', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ pass_id: id })
+            });
+            if (res.ok) { alert("Pass Approved!"); location.reload(); }
+        }
+
+        async function rejectPass(id) {
+            if (!confirm("Reject this bus pass?")) return;
+            const res = await fetch('/admin/reject_pass', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ pass_id: id })
+            });
+            if (res.ok) { alert("Pass Rejected!"); location.reload(); }
+        }
+
+        async function resolveComplaint(id) {
+            const res = await fetch('/admin/resolve_complaint', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ id: id })
+            });
+            if (res.ok) { alert("Marked as Resolved!"); location.reload(); }
+        }
+
+        // CHARTS LOGIC
+        function initCharts(analytics) {
+            // Revenue Chart
+            const revCtx = document.getElementById('revenueChart').getContext('2d');
+            new Chart(revCtx, {
+                type: 'line',
+                data: {
+                    labels: analytics.revenue_trends.map(d => d.date.split('-').slice(1).join('/')),
+                    datasets: [{
+                        label: 'Revenue (₹)',
+                        data: analytics.revenue_trends.map(d => d.amount),
+                        borderColor: '#2563eb',
+                        backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: { responsive: true, plugins: { legend: { display: false } } }
+            });
+
+            // Category Chart
+            const catCtx = document.getElementById('categoryChart').getContext('2d');
+            new Chart(catCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(analytics.category_distribution),
+                    datasets: [{
+                        data: Object.values(analytics.category_distribution),
+                        backgroundColor: ['#2563eb', '#10b981', '#f59e0b', '#8b5cf6']
+                    }]
+                },
+                options: { responsive: true }
+            });
+
+            // Route Chart
+            const routeCtx = document.getElementById('routeChart').getContext('2d');
+            new Chart(routeCtx, {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(analytics.route_counts),
+                    datasets: [{
+                        label: 'Passes Issued',
+                        data: Object.values(analytics.route_counts),
+                        backgroundColor: '#2563eb'
+                    }]
+                },
+                options: { 
+                    responsive: true,
+                    scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+                }
+            });
+        }
+
+        // LIVE SEARCH LOGIC
+        function filterTables(query) {
+            const lowQuery = query.toLowerCase();
+            const rows = document.querySelectorAll('.admin-table tbody tr');
+            
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(lowQuery) ? '' : 'none';
+            });
+        }
+    </script>
+</body>
+</html>
