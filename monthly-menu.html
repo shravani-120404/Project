@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Monthly Passes - Bus Pass Management</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="https://www.paypal.com/sdk/js?client-id=sb&currency=INR"></script>
+</head>
+<body>
+<nav class="navbar">
+    <div class="logo">BusPass</div>
+    <div class="nav-links">
+        <a href="dashboard.html">Back to Dashboard</a>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="page-header" style="margin-top: 2rem;">
+        <h1 class="page-title">Monthly Passes</h1>
+        <p class="page-desc">Select your specific category.</p>
+    </div>
+
+    <div class="options-grid">
+        <!-- STUDENT -->
+		<a href="#" class="option-card" onclick="selectMonthly('Student', 3, 500)">
+            <div class="option-icon">🎓</div>
+            <h3 class="option-title">Student Pass</h3>
+            <p class="option-desc">Subsidized monthly pass for students.</p>
+        </a>
+
+        <!-- SENIOR -->
+        <a href="#" class="option-card" onclick="selectMonthly('Senior Citizen', 2, 300)">
+            <div class="option-icon">🧓</div>
+            <h3 class="option-title">Senior Citizen</h3>
+            <p class="option-desc">Discounted monthly pass for 60+.</p>
+        </a>
+
+        <!-- NORMAL -->
+        <a href="#" class="option-card" onclick="selectMonthly('Normal', 2, 1000)">
+            <div class="option-icon">👤</div>
+            <h3 class="option-title">Normal Passenger</h3>
+            <p class="option-desc">Standard monthly pass.</p>
+        </a>
+    </div>
+</div>
+<script>
+function selectMonthly(type, pass_type_id, amount) {
+
+    // ✅ Save basic info
+    localStorage.setItem("monthlyPassName", type);
+    localStorage.setItem("monthlyPassRoute", "Default Route"); // change if needed
+
+    // ✅ expiry = today + 30 days
+    const endDate = new Date();
+    endDate.setDate(endDate.getDate() + 30);
+    localStorage.setItem("monthlyPassEnd", endDate.toISOString());
+
+    // ✅ Store other required data
+    localStorage.setItem("monthly_type", type);
+    localStorage.setItem("pass_type_id", pass_type_id);
+    localStorage.setItem("amount", amount);
+    localStorage.setItem("category", type);
+
+    // ✅ VERY IMPORTANT
+    localStorage.setItem("passType", "monthly");
+
+    // ✅ Redirect
+    window.location.href = "pass-action.html";
+}
+</script>
+</body>
+</html>
