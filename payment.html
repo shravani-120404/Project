@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment - Bus Pass Management</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            background: #f5f7fb;
+        }
+
+        .navbar {
+            background: #2563eb;
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+        }
+
+        .container {
+            display: flex;
+            justify-content: center;
+            margin-top: 2rem;
+        }
+
+        .card {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            width: 400px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        }
+
+        .amount-box {
+            background: #f1f5f9;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 1.5rem;
+        }
+
+        .amount-box h1 {
+            margin: 0;
+            font-size: 2.5rem;
+        }
+
+        .qr-image {
+            width: 200px;
+            height: 200px;
+            object-fit: contain;
+            border: 1px dashed #ccc;
+            padding: 10px;
+            border-radius: 10px;
+        }
+
+        .btn {
+            margin-top: 1.5rem;
+            width: 100%;
+            padding: 1rem;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background: #1e40af;
+        }
+
+        .note {
+            font-size: 0.8rem;
+            color: gray;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- Navbar -->
+<div class="navbar">
+    <div>BusPass</div>
+    <div class="nav-links">
+        <a href="renewal.html">Back</a>
+    </div>
+</div>
+
+<!-- Payment Card -->
+<div class="container">
+    <div class="card">
+        <div class="amount-box">
+            <h1 id="amount">₹ 0</h1>
+        </div>
+		<button class="btn" id="payBtn">Pay Now</button>
+
+        <p class="note">Payment will be verified by admin</p>
+    </div>
+</div>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+    const params = new URLSearchParams(window.location.search);
+    let amount = parseFloat(params.get("amount")) || 0;
+
+    document.getElementById("amount").innerText = "₹ " + amount;
+
+    const user_id = localStorage.getItem("user_id");
+    if (!user_id) {
+        alert("Login first!");
+        return;
+    }
+
+    document.getElementById("payBtn").onclick = async function () {
+
+        if (amount <= 0) {
+            alert("Invalid amount!");
+            return;
+        }
+
+        try {
+            const res = await fetch("/create_order", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ amount: amount })
+            });
+
+            const order = await res.json();
+
+            const options = {
+                key: "rzp_test_Sb2dBaPnpbC1Wk", 
+                amount: order.amount,
+                currency: "INR",
+                name: "Bus Pass",
+                description: "Pass Payment",
+                order_id: order.id,
+				handler: async function (response) {
+					try {
+						const verifyRes = await fetch("/verify_payment", {
+							method: "POST",
+							headers: { "Content-Type": "application/json" },
+							body: JSON.stringify({
+								razorpay_order_id: response.razorpay_order_id,
+								razorpay_payment_id: response.razorpay_payment_id,
+								razorpay_signature: response.razorpay_signature,
+
+								user_id: localStorage.getItem("user_id"),
+								pass_type_id: params.get("pass_type_id") || localStorage.getItem("pass_type_id"),
+								amount: amount,
+								category: params.get("category") || localStorage.getItem("category"),
+
+								applicant_name: localStorage.getItem("applicant_name"),
+								aadhar_last4: localStorage.getItem("aadhar_last4"),
+								route: localStorage.getItem("route") || params.get("route")
+							})
+						});
+
+						const result = await verifyRes.json();
+
+						if (verifyRes.ok) {
+							alert("✅ Payment Successful & Pass Created!");
+							window.location.href = "dashboard.html";
+						} else {
+							alert("❌ Payment verification failed: " + (result.error || "Unknown error"));
+						}
+
+					} catch (err) {
+						console.error(err);
+						alert("Server error during verification");
+					}
+				},
+                theme: { color: "#2563eb" }
+            };
+
+            const rzp = new Razorpay(options);
+            rzp.open();
+
+        } catch (err) {
+            console.error(err);
+            alert("Payment failed. Try again.");
+        }
+    };
+});
+</script>
+</body>
+</html>
