@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bus Pass System - Login</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <div class="form-container">
+            <h2>Welcome Back</h2>
+            <p>Please enter your details to continue.</p>
+            
+            <div id="message" class="message hidden"></div>
+
+            <form id="authForm">
+                <div class="input-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" required placeholder="Enter your email">
+                </div>
+                <div class="input-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" required placeholder="••••••••">
+                </div>
+                
+                <button type="submit" id="loginBtn" class="btn primary-btn">Login</button>
+                <button type="button" id="registerBtn" class="btn secondary-btn">Register New User</button>
+            </form>
+        </div>
+    </div>
+	
+	
+	
+	<script>
+const form = document.getElementById('authForm');
+
+async function submitAuth(path) {
+    const email = document.getElementById('email').value;
+    const password = document.getElementById('password').value;
+
+    if (!email || !password) {
+        alert('Please fill in both fields.');
+        return;
+    }
+
+
+    try {
+        const response = await fetch(path, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password })
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+
+            // ✅ LOGIN SUCCESS
+            if (path.includes('login')) {
+
+                // 1. Save user info
+				localStorage.setItem('user_id', data.user_id);
+				localStorage.setItem('username', data.username);
+				localStorage.setItem('email', data.email);
+
+                // 2. Clear old pass data
+                localStorage.removeItem('monthlyPassType');
+                localStorage.removeItem('monthlyPassEnd');
+                localStorage.removeItem('monthlyPassRoute');
+                localStorage.removeItem('monthlyPassName');
+                localStorage.removeItem('dailyPassType');
+                localStorage.removeItem('dailyPassEnd');
+                localStorage.removeItem('dailyPassRoute');
+                localStorage.removeItem('dailyPassName');
+                localStorage.removeItem('role');
+
+                // ✅ Admin detection
+                alert("DEBUG DATA.EMAIL is: " + data.email);
+                if (data.email && data.email.toLowerCase().trim() === 'admin@buspass.com') {
+                    localStorage.setItem('role', 'admin');
+                    alert('Welcome, Admin!');
+                    window.location.href = 'admin-dashboard.html';
+                    return;
+                }
+
+                alert('Login successful! Loading your passes...');
+
+                // 3. Fetch passes from DB
+                try {
+                    const passRes = await fetch('http://localhost:8082/get_passes', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ user_id: data.user_id })
+                    });
+
+                    if (passRes.ok) {
+                        const passData = await passRes.json();
+                        console.log("PASS DATA:", passData);
+
+                        if (passData.passes && passData.passes.length > 0) {
+							passData.passes.forEach(p => {
+								console.log("PASS FOUND:", p); // ✅ debug
+
+								const type = (p.type || "").toLowerCase();
+								const category = (p.category || "").toLowerCase();
+
+								// ✅ DAILY DETECTION FIX
+								if (type === "daily" || category === "daily") {
+
+									console.log("✅ DAILY SAVED");
+
+									localStorage.setItem("dailyPassType", p.type);
+									localStorage.setItem("dailyPassEnd", p.expiry_date);
+									localStorage.setItem("dailyPassRoute", p.route);
+									localStorage.setItem("dailyPassBus", p.route);
+									localStorage.setItem("dailyPassName", email.split("@")[0]);
+									localStorage.setItem("dailyPassBus", p.bus);
+
+								} else {
+
+									console.log("✅ MONTHLY SAVED");
+
+									localStorage.setItem("monthlyPassType", p.category || "Monthly");
+									localStorage.setItem("monthlyPassEnd", p.expiry_date);
+									localStorage.setItem("monthlyPassRoute", p.route);
+									localStorage.setItem("monthlyPassBus", p.route);
+									localStorage.setItem("monthlyPassName", email.split("@")[0]);
+									localStorage.setItem("monthlyPassBus", p.bus);
+								}
+							});
+                        }
+                    }
+                } catch (e) {
+                    console.error('Error fetching passes:', e);
+                }
+
+                // 4. Go to dashboard
+                window.location.href = '/dashboard.html';
+
+            } else {
+                alert("User registered successfully! You can now login.");
+            }
+
+        } else {
+            alert(data.error || 'An error occurred');
+        }
+
+    } catch (err) {
+        alert('Failed to connect to server.');
+    }
+}
+
+// BUTTON EVENTS
+document.getElementById('loginBtn').addEventListener('click', (e) => {
+    e.preventDefault();
+    submitAuth('/login');
+});
+
+document.getElementById('registerBtn').addEventListener('click', (e) => {
+    e.preventDefault();
+    window.location.href = '/register.html';
+});
+</script>
+
+    </body>
+</html>
