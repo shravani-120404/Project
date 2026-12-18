@@ -1,0 +1,442 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Pass - Bus Pass Management</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        .digital-pass-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+            max-width: 400px;
+            width: 100%;
+            margin: 2rem auto;
+            position: relative;
+            border: 1px solid var(--border);
+        }
+        .pass-header {
+            background: linear-gradient(135deg, var(--primary), #1e40af);
+            color: white;
+            padding: 2rem 1.5rem;
+            text-align: center;
+            position: relative;
+        }
+        .pass-type-badge {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: inline-block;
+            margin-bottom: 1rem;
+            backdrop-filter: blur(4px);
+        }
+        .pass-user-photo {
+            width: 100px;
+            height: 100px;
+            background: white;
+            border-radius: 50%;
+            margin: 0 auto;
+            border: 4px solid rgba(255, 255, 255, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: var(--primary);
+            box-shadow: var(--shadow);
+            position: absolute;
+            bottom: -50px;
+            left: 50%;
+            transform: translateX(-50%);
+            overflow: hidden;
+        }
+        .pass-body {
+            padding: 4rem 2rem 2rem 2rem;
+            background: white;
+        }
+        .pass-name {
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 0.25rem;
+        }
+        .pass-id {
+            text-align: center;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+            font-family: monospace;
+        }
+        .pass-details-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+        }
+        .detail-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.25rem;
+        }
+        .detail-value {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+        .route-path {
+            background: var(--surface);
+            padding: 1rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            border-left: 4px solid var(--primary);
+        }
+        .qr-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+            padding-top: 1rem;
+            border-top: 1px dashed var(--border);
+            position: relative;
+        }
+        .pending-overlay {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(255, 255, 255, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            border-radius: 12px;
+            backdrop-filter: blur(2px);
+        }
+        .pending-text {
+            transform: rotate(-30deg);
+            color: #ef4444;
+            font-size: 2rem;
+            font-weight: 800;
+            border: 4px solid #ef4444;
+            padding: 0.5rem 1rem;
+            opacity: 0.8;
+            text-transform: uppercase;
+        }
+        .route-path .detail-value {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 0.5rem;
+        }
+        .qr-placeholder {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%230f172a" stroke-width="1.5"><path d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h3v3h-3zM18 13h3v3h-3zM13 18h3v3h-3zM18 18h3v3h-3z"/></svg>') no-repeat center center;
+            background-size: contain;
+            opacity: 0.8;
+        }
+
+        /* PRINT STYLES */
+        @media print {
+            body { background: white; }
+            .navbar, .btn-print, #noPassState, .nav-links { display: none !important; }
+            .container { padding: 0; margin: 0; display: block !important; }
+            .digital-pass-card { 
+                margin: 0 auto !important; 
+                box-shadow: none !important; 
+                border: 1px solid #eee !important;
+                page-break-inside: avoid;
+            }
+            .pass-header { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .pass-body { border: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg>
+            BusPass
+        </div>
+        <div class="nav-links">
+            <a href="dashboard.html">Back to Dashboard</a>
+        </div>
+    </nav>
+    <div class="container" style="display: flex; flex-direction: column; align-items: center; gap: 2rem;">
+        
+        <div class="btn-print-container" style="width: 100%; max-width: 400px; text-align: center;">
+            <button onclick="printPass()" class="btn btn-primary btn-print" style="margin-bottom: 1rem; background: #0f172a;">
+                🖨️ Download / Print Official Pass
+            </button>
+        </div>
+
+        <div style="display: flex; gap: 2rem; justify-content: center; flex-wrap: wrap; width: 100%;">
+        <!-- MONTHLY PASS -->
+        <div class="digital-pass-card" id="monthlyCard" style="display: none;">
+            <div class="pass-header">
+                <div class="pass-type-badge" id="vpTypeBadge">MONTHLY STUDENT PASS</div>
+                <h3 style="font-size: 1.25rem; font-weight: 500; opacity: 0.9;">PMPML Digital Pass</h3>
+                <div class="pass-user-photo">👤</div>
+            </div>
+            <div class="pass-body">
+                <div class="pass-name" id="vpName">Applicant</div>
+				<div class="pass-details-grid" style="display: flex; flex-direction: column; gap: 1rem;">
+                    <div class="detail-item">
+                        <span class="detail-label">Route Details</span>
+                        <span class="detail-value" id="vpRouteDesc">42</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Start Date</span>
+                        <span class="detail-value" id="vpStart">24 Mar 2026</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Valid Until</span>
+                        <span class="detail-value" id="vpEnd">23 Apr 2026</span>
+                    </div>
+                </div>
+				<div style="margin-top: 1rem; border-top: 1px solid var(--border); padding-top: 2rem; text-align: center;">
+					<div class="detail-label" style="margin-bottom: 1rem;">Scanning QR Code</div>
+					<div class="qr-section" id="qr-monthly-container">
+                        <div id="qr-monthly"></div>
+				    </div>
+                </div>
+            </div>
+        </div>
+        <!-- DAILY PASS -->
+        <div class="digital-pass-card" id="dailyCard" style="display: none;">
+            <div class="pass-header" style="background: linear-gradient(135deg, #10b981, #047857);">
+                <div class="pass-type-badge" id="dailyTypeBadge">DAILY PASS</div>
+                <h3 style="font-size: 1.25rem; font-weight: 500; opacity: 0.9;">PMPML Digital Pass</h3>
+                <div class="pass-user-photo" style="color: #10b981;">👤</div>
+            </div>
+            <div class="pass-body">
+                <div class="pass-name" id="dailyName">Applicant</div>
+                <div class="route-path">
+                    <div class="detail-label">Travel Limit</div>
+                    <div class="detail-value">
+                        <span id="dailyRouteVal">PMC & PCMC Only</span>
+                    </div>
+                </div>
+                <div class="pass-details-grid" style="grid-template-columns: 1fr;">
+                    <div class="detail-item" style="text-align: center;">
+                        <span class="detail-label">Validity (1 Day)</span>
+                        <span class="detail-value" id="dailyDateVal" style="color: #10b981; font-size: 1.25rem;">Date</span>
+                    </div>
+                </div>
+				<div style="margin-top: 1rem; border-top: 1px solid var(--border); padding-top: 2rem; text-align: center;">
+                    <div class="detail-label" style="margin-bottom: 1rem;">Scanning QR Code</div>
+					<div class="qr-section" id="qr-daily-container">
+					    <div id="qr-daily"></div>
+                    </div>
+            </div>
+        </div>
+        
+        <div id="noPassState" style="text-align: center; width: 100%; display: none; margin-top: 5rem; color: var(--text-muted);">
+            <div style="font-size: 4rem; opacity: 0.5;">🪪</div>
+            <h2 style="margin-top: 1rem;">No Active Passes Found</h2>
+            <p>Please navigate back to the dashboard to apply for a Monthly or Daily Pass.</p>
+        </div>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script>
+        const el = id => document.getElementById(id);
+
+		async function initPassPage() {
+            const user_id = localStorage.getItem("user_id");
+            const mode = (new URLSearchParams(window.location.search).get("show") || "").toLowerCase();
+
+            if (!user_id) {
+                alert("Please login first");
+                window.location.href = "login.html";
+                return;
+            }
+
+            try {
+                const response = await fetch("/get_passes", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ user_id: parseInt(user_id) })
+                });
+					
+
+					if (!response.ok) {
+						throw new Error("Server error");
+					}
+					const data = await response.json();
+					console.log("RAW RESPONSE:", data);
+					console.log("PASSES DATA:", data); 
+					renderPasses(data);
+				} catch (error) {
+					console.error("Error loading passes:", error);
+					document.getElementById('noPassState').style.display = "block";
+				}
+			}
+		
+		function renderPasses(data) {
+			const mode = new URLSearchParams(window.location.search).get("show");
+			console.log("RENDER DATA:", data);
+
+			const passes = data.passes || [];
+
+			const el = (id) => document.getElementById(id);
+
+			let hasPass = false;
+
+			el('monthlyCard').style.display = "none";
+			el('dailyCard').style.display = "none";
+			el('noPassState').style.display = "none";
+
+			passes.forEach(pass => {
+				console.log("PASS CHECK:", pass);
+
+				let type = (pass.type || "").toLowerCase();
+                const status = (pass.status || "").toUpperCase();
+
+                console.log("Analyzing pass type:", type);
+
+                // Use .includes to match "Daily Pass" or other variants
+                if (type.includes("daily")) {
+                    type = "daily";
+                } else {
+                    type = "monthly";
+                }
+
+                // Strictly filter by the requested mode from URL (?show=daily or ?show=monthly)
+                if (mode && type !== mode) return;
+
+                // Only show active, pending, or expired passes
+				if (status !== "ACTIVE" && status !== "PENDING" && status !== "EXPIRED") {
+                    console.log("Pass status not supported for display:", status);
+                    return;
+                }
+
+                if (status === "EXPIRED") {
+                    document.querySelector('.btn-print-container').style.display = "none";
+                } else {
+                    document.querySelector('.btn-print-container').style.display = "block";
+                }
+
+				hasPass = true;
+
+				if (type === "monthly") {
+					el('monthlyCard').style.display = "block";
+					el('vpName').textContent = pass.name || "-";
+					el('vpStart').textContent = pass.issue_date || "-";
+					el('vpEnd').textContent = pass.expiry_date || "-";
+					el('vpRouteDesc').textContent = pass.route || "-";
+                    el('vpTypeBadge').textContent = (pass.type || "MONTHLY").toUpperCase() + " PASS";
+					
+					const monthlyQrData = JSON.stringify({
+						name: pass.name,
+						type: pass.type,
+						exp: pass.expiry_date,
+					});
+
+					const container = el('qr-monthly-container');
+                    const overlay = container.querySelector('.pending-overlay');
+                    if (overlay) overlay.remove(); 
+                    
+                    if (status === 'PENDING') {
+                        const ov = document.createElement('div');
+                        ov.className = 'pending-overlay';
+                        ov.innerHTML = '<div class="pending-text">Under Verification</div>';
+                        container.appendChild(ov);
+                    }
+
+					document.getElementById("qr-monthly").innerHTML = "";
+
+					new QRCode(document.getElementById("qr-monthly"), {
+						text: monthlyQrData,
+						width: 120,
+						height: 120
+					});
+
+                    if (status === 'EXPIRED') {
+                        const ov = document.createElement('div');
+                        ov.className = 'pending-overlay';
+                        ov.style.background = 'rgba(239, 68, 68, 0.1)';
+                        ov.innerHTML = '<div class="pending-text" style="color:#ef4444; border-color:#ef4444;">EXPIRED</div>';
+                        container.appendChild(ov);
+                        el('monthlyCard').style.opacity = "0.7";
+                        el('qr-monthly').style.filter = "grayscale(1) opacity(0.5)";
+                    } else {
+                        el('monthlyCard').style.opacity = "1";
+                    }
+				}
+
+				if (type === "daily") {
+					el('dailyCard').style.display = "block";
+					el('dailyName').textContent = pass.name || "-";
+					el('dailyDateVal').textContent = pass.expiry_date || "-";
+					el('dailyRouteVal').textContent = pass.route || "-";
+					
+					const dailyQrData = JSON.stringify({
+						name: pass.name,
+						type: pass.type,
+						exp: pass.expiry_date
+					});
+
+					const container = el('qr-daily-container');
+                    const overlay = container.querySelector('.pending-overlay');
+                    if (overlay) overlay.remove(); 
+                    
+                    if (status === 'PENDING') {
+                        const ov = document.createElement('div');
+                        ov.className = 'pending-overlay';
+                        ov.innerHTML = '<div class="pending-text">Under Verification</div>';
+                        container.appendChild(ov);
+                    }
+
+					document.getElementById("qr-daily").innerHTML = "";
+					
+					new QRCode(document.getElementById("qr-daily"), {
+						text: dailyQrData,
+						width: 120,
+						height: 120
+					});
+
+                    if (status === 'EXPIRED') {
+                        const ov = document.createElement('div');
+                        ov.className = 'pending-overlay';
+                        ov.style.background = 'rgba(239, 68, 68, 0.1)';
+                        ov.innerHTML = '<div class="pending-text" style="color:#ef4444; border-color:#ef4444;">EXPIRED</div>';
+                        container.appendChild(ov);
+                        el('dailyCard').style.opacity = "0.7";
+                        el('qr-daily').style.filter = "grayscale(1) opacity(0.5)";
+                    } else {
+                        el('dailyCard').style.opacity = "1";
+                    }
+				}
+
+			});
+
+			if (!hasPass) {
+				document.getElementById('noPassState').style.display = "block";
+                document.querySelector('.btn-print-container').style.display = "none";
+			}
+		}
+
+        function printPass() {
+            window.print();
+        }
+
+	// ✅ MUST BE OUTSIDE FUNCTION
+	document.addEventListener('DOMContentLoaded', initPassPage);
+</script>
+</body>
+</html>
+
+

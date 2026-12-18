@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Action - Bus Pass Management</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="logo">BusPass</div>
+    <div class="nav-links">
+        <a href="dashboard.html">Back to Dashboard</a>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="page-header">
+        <h1 class="page-title"><span id="passTypeName">Monthly</span> Pass</h1>
+        <p class="page-desc">
+            Choose whether you want to renew an existing pass or apply for a brand new one.
+        </p>
+    </div>
+
+    <div class="action-cards">
+
+        <!-- RENEW -->
+		
+        <div class="card action-card">
+            <div class="option-icon" style="text-align: center;">🔄</div>
+            <h3 class="card-title">Renewal of Pass</h3>
+            <p class="card-subtitle">
+                Renew your existing expired pass quickly.
+            </p>
+			<button onclick="renewPass()" class="btn">Renew Now</button>
+        </div>
+
+        <!-- NEW PASS -->
+        <div class="card action-card">
+            <div class="option-icon" style="text-align: center;">📝</div>
+            <h3 class="card-title">Apply for New Pass</h3>
+            <p class="card-subtitle">
+                Generate a brand new pass instantly.
+            </p>
+			<button onclick="goToNewPass()" class="btn">Pay & Create New</button>
+        </div>
+
+    </div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const passType = localStorage.getItem('monthly_type') || 'Monthly';
+    document.getElementById('passTypeName').textContent = passType;
+});
+function getLastPass() {
+    const passes = JSON.parse(localStorage.getItem('passes') || '[]');
+
+    if (passes.length === 0) return null;
+
+    return passes[passes.length - 1]; // latest
+}
+function isExpired(passDate) {
+    const today = new Date();
+    const pass = new Date(passDate);
+
+    return pass < today;
+}
+function renewPass() {
+    const lastPass = getLastPass();
+
+    if (!lastPass) {
+        alert("No previous pass found!");
+        return;
+    }
+
+    // ✅ NO dropdown logic anymore
+    window.location.href = "renewal.html";
+}
+function goToNewPass() {
+    window.location.href = "new-pass.html";
+}
+</script>
+</body>
+</html>
