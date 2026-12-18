@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily Pass - Bus Pass Management</title>
+<link href="style.css" rel="stylesheet">
+
+<!-- Razorpay Checkout SDK -->
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="logo">BusPass</div>
+    <div class="nav-links">
+        <a href="dashboard.html">Back to Dashboard</a>
+    </div>
+</nav>
+
+<div class="container center-layout" style="align-items: flex-start; margin-top: 2rem;">
+    <div class="card wide-card">
+        <h2 class="card-title">Apply for Daily Pass</h2>
+        <p class="card-subtitle">Generate a 1-day validity pass for travel across PMC/PCMC or all routes.</p>
+        <form onsubmit="handleDailyPassSubmit(event)">
+            <h3 style="margin-bottom: 1rem; font-size: 1.1rem;">Personal Details</h3>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="dailyName" class="form-control" placeholder="Applicant Name" required>
+                </div>
+                <div class="form-group">
+                    <label>Last 4 Digits of Aadhar Card</label>
+                    <input type="text" id="dailyAadhar" class="form-control" placeholder="e.g. 5678" maxlength="4" required
+                    oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+                </div>
+                <div class="form-group">
+                    <label>Age</label>
+                    <input type="number" id="dailyAge" class="form-control" placeholder="Age" min="1" max="120" required>
+                </div>
+            </div>
+
+            <hr style="border:0; border-top:1px solid var(--border); margin: 2rem 0;">
+
+            <h3 style="margin-bottom: 1rem; font-size: 1.1rem;">Pass Options</h3>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Select Pass Route Limit</label>
+                    <select class="form-control" id="dailyRoute" required>
+                        <option value="">Select Limit</option>
+                        <option value="70">PMC & PCMC Only (₹ 70)</option>
+                        <option value="150">All Routes (₹ 150)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Calculated Fare</label>
+                    <input type="text" id="dailyFare" class="form-control" value="₹ 0" readonly
+                    style="background-color: #f1f5f9; color: var(--primary); font-weight: 700;">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Validity Date (Today)</label>
+                    <input type="date" id="dailyDate" class="form-control" readonly
+                    style="background-color: #f1f5f9; color: var(--primary); font-weight: 600;">
+                </div>
+            </div>
+
+			<div id="paypal-button-container" style="margin-top: 1rem;">
+			<button id="payBtn" class="btn btn-primary" disabled>Pay ₹0</button>
+        </form>
+    </div>
+</div>
+<script>
+let selectedAmount = 0;
+
+document.addEventListener('DOMContentLoaded', () => {
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('dailyDate').value = today;
+
+    if(!localStorage.getItem("user_id")) {
+        console.warn("User ID not found in localStorage");
+    }
+
+    const payBtn = document.getElementById('payBtn');
+    payBtn.addEventListener('click', payNow);
+});
+
+// Update fare and enable button
+document.getElementById('dailyRoute').addEventListener('change', () => {
+    const routeVal = document.getElementById('dailyRoute').value;
+    selectedAmount = parseInt(routeVal) || 0;
+    document.getElementById('dailyFare').value = '₹ ' + selectedAmount;
+
+    const payBtn = document.getElementById('payBtn');
+    payBtn.disabled = selectedAmount <= 0;
+    payBtn.textContent = selectedAmount > 0 ? "Pay ₹" + selectedAmount : "Pay ₹0";
+});
+
+// Razorpay checkout
+async function payNow() {
+    if(selectedAmount <= 0){
+        alert("Select route/fare first!");
+        return;
+    }
+
+    const name = document.getElementById('dailyName').value;
+    const aadhar = document.getElementById('dailyAadhar').value;
+    const age = document.getElementById('dailyAge').value;
+    const routeText = document.getElementById('dailyRoute').selectedOptions[0].text;
+
+    if(!name || !aadhar || !routeText){
+        alert("Fill all details!");
+        return;
+    }
+
+    const orderRes = await fetch("http://localhost:8082/create_order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ amount: selectedAmount })
+    });
+    const orderData = await orderRes.json();
+
+    if(!orderData.id){
+        alert("Failed to create order. Try again.");
+        return;
+    }
+
+    const userId = localStorage.getItem("user_id");
+    if(!userId){
+        alert("Session lost. Please login again.");
+        window.location.href = "login.html";
+        return;
+    }
+
+    // Map Price to Pass Type ID from our Database
+    let passTypeId = 1; // Default ₹70
+    if (selectedAmount === 150) passTypeId = 3; // All Routes
+
+    const options = {
+        key: "rzp_test_Sb2dBaPnpbC1Wk",
+        amount: selectedAmount * 100,
+        currency: "INR",
+        name: "BusPass Daily Pass",
+        order_id: orderData.id,
+        handler: async function(response){
+            const verifyRes = await fetch("http://localhost:8082/verify_payment", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    user_id: parseInt(userId),
+                    bus_id: 1,
+                    pass_type_id: passTypeId,
+                    amount: selectedAmount,
+                    category: "Daily",
+                    razorpay_order_id: response.razorpay_order_id,
+                    razorpay_payment_id: response.razorpay_payment_id,
+                    razorpay_signature: response.razorpay_signature,
+                    applicant_name: name,
+                    aadhar_last4: aadhar,
+                    age: parseInt(age),
+                    route: routeText
+                })
+            });
+
+            const verifyData = await verifyRes.json();
+            if(verifyData.message){
+                alert("✅ Payment successful & pass created!");
+                window.location.href = "dashboard.html";
+            } else {
+                alert("❌ " + verifyData.error);
+            }
+        },
+        prefill: { name: name },
+        theme: { color: "#3399cc" }
+    };
+
+    const rzp = new Razorpay(options);
+    rzp.open();
+}
+
+// Prevent default form submit
+function handleDailyPassSubmit(e){
+    e.preventDefault();
+    if(selectedAmount <= 0) alert("Select route/fare first!");
+}
+</script>
+</body>
+</html>
