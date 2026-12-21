@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Daily Pass - Bus Pass Management</title>
-<link href="style.css" rel="stylesheet">
+<link href="style4.css" rel="stylesheet">
 
 <!-- Razorpay Checkout SDK -->
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
@@ -30,8 +30,8 @@
                     <input type="text" id="dailyName" class="form-control" placeholder="Applicant Name" required>
                 </div>
                 <div class="form-group">
-                    <label>Last 4 Digits of Aadhar Card</label>
-                    <input type="text" id="dailyAadhar" class="form-control" placeholder="e.g. 5678" maxlength="4" required
+                    <label>Aadhar Card</label>
+                    <input type="text" id="dailyAadhar" class="form-control" placeholder="e.g. 5678 5464 xxxx" maxlength="12" required
                     oninput="this.value = this.value.replace(/[^0-9]/g, '')">
                 </div>
                 <div class="form-group">
