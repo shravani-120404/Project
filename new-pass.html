@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>New Pass - Bus Pass Management</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style4.css">
 	<!-- Razorpay Checkout SDK -->
 	<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 </head>
@@ -163,6 +163,11 @@
 					<label>Age</label>
 					<input type="number" id="userAge" class="form-control" placeholder="Enter your age" min="1" max="120" required>
 				</div>
+				<div class="form-group">
+					<label>Aadhar Card No.</label>
+					<input type="text" id="userAddharCard" class="form-control" placeholder="e.g. 5678 5464 xxxx" maxlength="12" required>
+				</div>
+
 			</div>
 			<div class="form-row">
 				<div class="form-group">
@@ -243,6 +248,7 @@ async function handleNewPassSubmit(e) {
     const passType = document.getElementById('newPassTypeHeader').textContent;
     const name = document.getElementById('fullName').value || "User";
     const age = document.getElementById('userAge').value || "N/A";
+    const AddharCard = document.getElementById('userAddharCard').value || "N/A";
     
     // Document files
     const idProofFile = document.getElementById('idProof').files[0];
@@ -326,6 +332,7 @@ async function handleNewPassSubmit(e) {
                 formData.append("razorpay_signature", response.razorpay_signature);
                 formData.append("applicant_name", name);
                 formData.append("age", parseInt(age));
+                formData.append("Addhar Card", parseInt(AddharCard));
                 formData.append("route", routeText);
                 formData.append("category", document.getElementById('userCategory').value);
                 
