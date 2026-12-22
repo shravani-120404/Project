@@ -17,7 +17,6 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DB_NAME = os.path.join(BASE_DIR, "bus_pass.db")
 UPLOAD_FOLDER = os.path.join(BASE_DIR, "uploads")
 os.chdir(os.path.dirname(__file__))
-
 if not os.path.exists(UPLOAD_FOLDER):
     os.makedirs(UPLOAD_FOLDER)
 
@@ -43,6 +42,17 @@ def init_db():
             driver_name TEXT
         )
     ''')
+
+
+
+
+
+
+
+
+
+
+
 
     cursor.execute('''
         CREATE TABLE IF NOT EXISTS pass_types (
