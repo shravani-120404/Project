@@ -1,0 +1,155 @@
+
+/* ==============================
+   BUS PASS MANAGEMENT SYSTEM
+   LOGIN PAGE CSS
+================================ */
+
+/* Reset */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* Body */
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+/* Main Container */
+.container {
+    width: 100%;
+    max-width: 430px;
+}
+
+/* Form Card */
+.form-container {
+    background: #ffffff;
+    padding: 40px 35px;
+    border-radius: 15px;
+    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.25);
+    width: 100%;
+}
+
+/* Heading */
+.form-container h2 {
+    text-align: center;
+    color: #203a43;
+    font-size: 28px;
+    margin-bottom: 12px;
+}
+
+/* Description */
+.form-container p {
+    text-align: center;
+    color: #777;
+    font-size: 14px;
+    margin-bottom: 30px;
+}
+
+/* Input Group */
+.input-group {
+    margin-bottom: 22px;
+}
+
+/* Labels */
+.input-group label {
+    display: block;
+    font-size: 14px;
+    font-weight: bold;
+    color: #333;
+    margin-bottom: 8px;
+}
+
+/* Input Fields */
+.input-group input {
+    width: 100%;
+    padding: 13px 15px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    font-size: 15px;
+    outline: none;
+    transition: 0.3s;
+    background: #fafafa;
+}
+
+/* Input Focus */
+.input-group input:focus {
+    border-color: #247ba0;
+    background: #fff;
+    box-shadow: 0 0 6px rgba(36, 123, 160, 0.25);
+}
+
+/* Buttons */
+.btn {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: 7px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+/* Login Button */
+.primary-btn {
+    background: #247ba0;
+    color: white;
+    margin-top: 5px;
+}
+
+.primary-btn:hover {
+    background: #185b78;
+    transform: translateY(-2px);
+}
+
+/* Register Button */
+.secondary-btn {
+    background: #e9f1f5;
+    color: #247ba0;
+    margin-top: 13px;
+    border: 1px solid #247ba0;
+}
+
+.secondary-btn:hover {
+    background: #247ba0;
+    color: white;
+    transform: translateY(-2px);
+}
+
+/* Message */
+.message {
+    padding: 12px;
+    border-radius: 6px;
+    margin-bottom: 18px;
+    font-size: 14px;
+    text-align: center;
+}
+
+/* Hidden Message */
+.hidden {
+    display: none;
+}
+
+/* Responsive Design */
+@media (max-width: 480px) {
+
+    .form-container {
+        padding: 30px 22px;
+    }
+
+    .form-container h2 {
+        font-size: 24px;
+    }
+
+    .btn {
+        font-size: 15px;
+    }
+}
