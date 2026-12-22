@@ -505,7 +505,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                     'razorpay_payment_id': data['razorpay_payment_id'],
                     'razorpay_signature': data['razorpay_signature']
                 })
-                print("DEBUG: Signature Verified")
+                print("DEBUG: Signature Verified")  
             except Exception as e:
                 print(f"DEBUG: Signature Verification FAILED: {e}")
                 # return self.send_json(400, {"error": "Payment verification failed: " + str(e)})
