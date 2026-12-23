@@ -1,0 +1,2036 @@
+
+/* =========================================
+   COMMON STYLES
+========================================= */
+
+:root {
+    --primary: #007bff;
+    --secondary: #6c757d;
+    --success: #28a745;
+    --danger: #dc3545;
+    --light: #f4f7fb;
+    --dark: #222;
+    --border: #d1d5db;
+    --text-muted: #6b7280;
+    --text-main: #1f2937;
+    --surface: #f8fafc;
+    --white: #ffffff;
+    --radius: 12px;
+    --shadow: 0 4px 12px rgba(0,0,0,0.08);
+    --shadow-hover: 0 10px 25px rgba(0,0,0,0.15);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: var(--light);
+    color: var(--dark);
+}
+
+/* =========================================
+   NAVBAR
+========================================= */
+
+.navbar {
+    width: 100%;
+    background: #ffffff;
+    padding: 18px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+}
+
+.logo {
+    font-size: 24px;
+    font-weight: bold;
+    color: #007bff;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.nav-links a {
+    text-decoration: none;
+    color: #333;
+    font-weight: 600;
+}
+
+.nav-links a:hover {
+    color: #007bff;
+}
+
+/* =========================================
+   COMMON CONTAINER
+========================================= */
+
+.container {
+    width: 90%;
+    max-width: 1200px;
+    margin: 40px auto;
+}
+
+.card {
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 25px;
+    box-shadow: var(--shadow);
+}
+
+/* =========================================
+   DASHBOARD BANNERS
+========================================= */
+
+.pass-banner {
+    padding: 20px;
+    margin-bottom: 20px;
+    border-radius: 10px;
+    background: #d68437;
+    box-shadow: var(--shadow);
+}
+
+.pass-banner h3 {
+    margin-bottom: 10px;
+}
+
+/* =========================================
+   DASHBOARD OPTIONS
+========================================= */
+/* Dashboard Heading */
+.dashboard-heading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 25px;
+    width: 100%;
+    margin: 25px auto 45px;
+}
+
+.dashboard-heading h1 {
+    font-size: 42px;
+    font-weight: 800;
+    color: #174a91;
+    margin: 0;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.dashboard-heading span {
+    flex: 1;
+    height: 4px;
+    background-color: #0866ff;
+    border-radius: 5px;
+}
+
+/* Responsive design */
+@media (max-width: 600px) {
+    .dashboard-heading {
+        gap: 12px;
+        margin: 20px auto 30px;
+    }
+
+    .dashboard-heading h1 {
+        font-size: 28px;
+    }
+
+    .dashboard-heading span {
+        height: 3px;
+    }
+}
+.options-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 25px;
+    margin-top: 30px;
+}
+
+.option-card {
+    display: block;
+    padding: 30px 20px;
+    text-align: center;
+    text-decoration: none;
+    color: #222;
+    background: #ffffff;
+    border-radius: 15px;
+    box-shadow: var(--shadow);
+    transition: 0.3s ease;
+}
+
+.option-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-hover);
+}
+
+.option-icon {
+    font-size: 100px;
+    margin-bottom: 15px;
+}
+
+.option-card h3 {
+    font-size: 21px;
+    margin-bottom: 10px;
+}
+
+.option-card p {
+    color: #555;
+    line-height: 1.5;
+}
+
+.container > .options-grid > .option-card:nth-child(1) {
+    background: #2bb7da;
+}
+
+.container > .options-grid > .option-card:nth-child(1):hover {
+    background: #6984f1;
+}
+
+.container > .options-grid > .option-card:nth-child(2) {
+    background: #3df09c;
+}
+
+.container > .options-grid > .option-card:nth-child(2):hover {
+    background: #06d373;
+}
+
+
+/* =========================================
+   MONTHLY PASSES PAGE
+========================================= */
+
+.page-header {
+    text-align: center;
+    margin-top: 2rem;
+    margin-bottom: 30px;
+}
+
+.page-title {
+    font-size: 32px;
+    color: #222;
+    margin-bottom: 12px;
+}
+
+.page-desc {
+    font-size: 16px;
+    color: #666;
+}
+
+.page-header + .options-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 25px;
+}
+
+.page-header + .options-grid .option-card {
+    min-height: 250px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 30px 20px;
+    border-radius: 15px;
+}
+
+.page-header + .options-grid .option-card:nth-child(1) {
+    background: #d9ecff;
+    border: 2px solid #2196f3;
+}
+
+.page-header + .options-grid .option-card:nth-child(1):hover {
+    background: #b8dcff;
+}
+
+.page-header + .options-grid .option-card:nth-child(2) {
+    background: #d9f8e5;
+    border: 2px solid #28a745;
+}
+
+.page-header + .options-grid .option-card:nth-child(2):hover {
+    background: #b8efcc;
+}
+
+.page-header + .options-grid .option-card:nth-child(3) {
+    background: #fff0d6;
+    border: 2px solid #ff9800;
+}
+
+.page-header + .options-grid .option-card:nth-child(3):hover {
+    background: #ffe0ad;
+}
+
+.option-title {
+    font-size: 22px;
+    font-weight: bold;
+    margin-bottom: 12px;
+    color: #222;
+}
+
+.option-desc {
+    font-size: 15px;
+    color: #555;
+    line-height: 1.6;
+}
+
+/* =========================================
+   ACTION PAGE
+========================================= */
+
+.action-cards {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 30px;
+    max-width: 850px;
+    margin: 30px auto;
+}
+
+.action-cards .action-card {
+    background: #ffffff;
+    padding: 40px 25px;
+    border-radius: 18px;
+    text-align: center;
+    box-shadow: var(--shadow);
+    border: 1px solid #e5e7eb;
+    transition: all 0.3s ease;
+}
+
+.action-cards .action-card:hover {
+    transform: translateY(-8px);
+    box-shadow: var(--shadow-hover);
+}
+
+.action-cards .option-icon {
+    font-size: 48px;
+    margin-bottom: 20px;
+}
+
+.card-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: #1f2937;
+    margin-bottom: 12px;
+}
+
+.card-subtitle {
+    font-size: 15px;
+    color: #6b7280;
+    line-height: 1.6;
+    margin-bottom: 25px;
+}
+
+.action-cards .btn {
+    display: inline-block;
+    width: 100%;
+    max-width: 220px;
+    padding: 13px 20px;
+    border: none;
+    border-radius: 8px;
+    background: #4f46e5;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.action-cards .btn:hover {
+    transform: scale(1.03);
+}
+
+.action-cards .action-card:nth-child(1) {
+    border-top: 5px solid #2196f3;
+}
+
+.action-cards .action-card:nth-child(1) .btn {
+    background: #2196f3;
+}
+
+.action-cards .action-card:nth-child(1) .btn:hover {
+    background: #1565c0;
+}
+
+.action-cards .action-card:nth-child(2) {
+    border-top: 5px solid #16a34a;
+}
+
+.action-cards .action-card:nth-child(2) .btn {
+    background: #16a34a;
+}
+
+.action-cards .action-card:nth-child(2) .btn:hover {
+    background: #15803d;
+}
+
+/* =========================================
+   NEW PASS PAGE
+========================================= */
+
+.center-layout {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    padding: 20px;
+}
+
+.wide-card {
+    width: 100%;
+    max-width: 850px;
+    background: #ffffff;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+}
+
+.wide-card .card-title {
+    font-size: 26px;
+    font-weight: 700;
+    color: #222;
+    margin-bottom: 10px;
+}
+
+.wide-card .card-subtitle {
+    font-size: 15px;
+    color: #6b7280;
+    margin-bottom: 25px;
+}
+
+.wide-card h3 {
+    font-size: 18px;
+    color: #007bff;
+    margin: 25px 0 15px;
+}
+
+.wide-card .form-row {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    margin-bottom: 18px;
+}
+
+.wide-card .form-group {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+}
+
+.wide-card .form-group label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 8px;
+}
+
+.wide-card .form-control {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-size: 14px;
+    font-family: Arial, sans-serif;
+    outline: none;
+    background: #ffffff;
+}
+
+.wide-card .form-control:focus {
+    border-color: #007bff;
+    box-shadow: 0 0 0 3px rgba(0,123,255,0.12);
+}
+
+.wide-card .form-control[readonly] {
+    background: #f3f4f6;
+    cursor: not-allowed;
+}
+
+.wide-card select.form-control {
+    cursor: pointer;
+}
+
+.wide-card input[type="file"].form-control {
+    padding: 8px;
+    background: #ffffff;
+}
+
+.wide-card .doc-list {
+    margin-top: 15px;
+}
+
+.wide-card .doc-list .form-row {
+    padding: 15px;
+    background: #f8fafc;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    margin-bottom: 12px;
+}
+
+.wide-card hr {
+    border: none;
+    border-top: 1px solid #e5e7eb;
+    margin: 25px 0;
+}
+
+.wide-card .btn-primary {
+    display: inline-block;
+    width: 100%;
+    padding: 13px 20px;
+    background: #007bff;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.3s ease;
+}
+
+.wide-card .btn-primary:hover {
+    background: #0056b3;
+}
+
+.wide-card .progress-container {
+    display: none;
+    width: 100%;
+    margin-top: 20px;
+}
+
+.wide-card .progress-bar {
+    width: 0%;
+    height: 10px;
+    background: #28a745;
+    border-radius: 10px;
+    transition: width 0.3s ease;
+}
+
+.wide-card .progress-text {
+    text-align: center;
+    font-size: 13px;
+    color: #555;
+    margin-top: 8px;
+}
+
+/* =========================================
+   DAILY PASS PAGE
+========================================= */
+
+.center-layout .wide-card {
+    max-width: 850px;
+    width: 100%;
+    background: #ffffff;
+    padding: 35px;
+    border-radius: 16px;
+    border: 1px solid #e5e7eb;
+    box-shadow: 0 6px 22px rgba(0,0,0,0.08);
+}
+
+.center-layout .wide-card .card-title {
+    font-size: 27px;
+    color: #1e40af;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.center-layout .wide-card .card-subtitle {
+    color: #64748b;
+    font-size: 15px;
+    line-height: 1.6;
+    margin-bottom: 30px;
+}
+
+.center-layout .wide-card h3 {
+    color: #2563eb;
+    font-size: 19px;
+    font-weight: 700;
+    margin-bottom: 18px;
+}
+
+.center-layout .wide-card .form-row {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 22px;
+    margin-bottom: 20px;
+}
+
+.center-layout .wide-card .form-group label {
+    color: #374151;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 9px;
+}
+
+.center-layout .wide-card .form-control {
+    width: 100%;
+    height: 45px;
+    padding: 12px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #1f2937;
+    font-size: 14px;
+    transition: 0.3s ease;
+}
+
+.center-layout .wide-card .form-control:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.12);
+    outline: none;
+}
+
+.center-layout .wide-card .form-control[readonly] {
+    background: #eff6ff !important;
+    color: #1d4ed8 !important;
+    font-weight: 700;
+    cursor: not-allowed;
+}
+
+.center-layout .wide-card hr {
+    border: none;
+    border-top: 1px solid #e2e8f0;
+    margin: 28px 0;
+}
+
+#paypal-button-container {
+    width: 100%;
+    margin-top: 25px !important;
+}
+
+#payBtn {
+    width: 100%;
+    padding: 15px 20px;
+    border: none;
+    border-radius: 9px;
+    background: #2563eb;
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+#payBtn:hover:not(:disabled) {
+    background: #1d4ed8;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 12px rgba(37,99,235,0.2);
+}
+
+#payBtn:disabled {
+    background: #94a3b8;
+    color: #ffffff;
+    cursor: not-allowed;
+}
+
+/* =========================================
+   MANAGER PORTAL DASHBOARD
+========================================= */
+
+.page-header {
+    text-align: center;
+    margin-top: 2rem;
+    margin-bottom: 30px;
+}
+
+.page-title {
+    font-size: 32px;
+    color: #1f2937;
+    font-weight: 700;
+}
+
+.page-desc {
+    color: #6b7280;
+    margin-top: 8px;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.stat-card {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 25px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    transition: 0.3s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-hover);
+}
+
+.stat-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 5px;
+}
+
+.stat-card:nth-child(1)::before {
+    background: #2563eb;
+}
+
+.stat-card:nth-child(2)::before {
+    background: #10b981;
+}
+
+.stat-card:nth-child(3)::before {
+    background: #f59e0b;
+}
+
+.stat-card:nth-child(4)::before {
+    background: #8b5cf6;
+}
+
+.stat-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #6b7280;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+}
+
+.stat-value {
+    font-size: 32px;
+    font-weight: 800;
+    color: #1f2937;
+}
+
+.stat-icon {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    font-size: 28px;
+    opacity: 0.25;
+}
+
+#mainContent > .wide-card,
+#mainContent > .card {
+    max-width: 1200px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 30px;
+    background: #ffffff;
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    border: 1px solid #e5e7eb;
+}
+
+#adminSearch {
+    width: 100%;
+    padding: 12px 16px;
+    border: 1.5px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+    transition: 0.3s ease;
+}
+
+#adminSearch:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.12);
+}
+
+#mainContent button[onclick*="export_passes_csv"] {
+    padding: 12px 20px;
+    background: #0f172a;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+#mainContent button[onclick*="export_passes_csv"]:hover {
+    background: #334155;
+    transform: translateY(-2px);
+}
+
+/* =========================================
+   MANAGER TABS
+========================================= */
+
+.tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    border-bottom: 2px solid #e5e7eb;
+    margin-bottom: 25px;
+}
+
+.tab-btn {
+    padding: 13px 18px;
+    background: none;
+    border: none;
+    font-size: 14px;
+    font-weight: 600;
+    color: #6b7280;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+    transition: all 0.2s ease;
+}
+
+.tab-btn:hover:not(.active) {
+    color: #2563eb;
+    background: #eff6ff;
+}
+
+.tab-btn.active {
+    color: #2563eb;
+    border-bottom: 3px solid #2563eb;
+}
+
+.tab-content {
+    display: none;
+    width: 100%;
+    overflow-x: auto;
+}
+
+.tab-content.active {
+    display: block;
+}
+
+/* =========================================
+   MANAGER TABLES
+========================================= */
+
+.admin-table {
+    width: 100%;
+    min-width: 750px;
+    border-collapse: collapse;
+    background: #ffffff;
+}
+
+.admin-table th,
+.admin-table td {
+    padding: 15px 14px;
+    text-align: left;
+    border-bottom: 1px solid #e5e7eb;
+    font-size: 13px;
+    vertical-align: middle;
+}
+
+.admin-table th {
+    background: #f1f5f9;
+    font-weight: 700;
+    color: #475569;
+    text-transform: uppercase;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.admin-table td {
+    color: #374151;
+}
+
+.admin-table tbody tr {
+    transition: background 0.2s ease;
+}
+
+.admin-table tbody tr:hover td {
+    background: #f8fafc;
+}
+
+.admin-table td strong {
+    color: #1f2937;
+}
+
+.admin-table button {
+    white-space: nowrap;
+}
+
+/* =========================================
+   STATUS BADGES
+========================================= */
+
+.badge {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.badge-active {
+    background: #d1fae5;
+    color: #065f46;
+    border: 1px solid #059669;
+}
+
+.badge-expired {
+    background: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #dc2626;
+}
+
+.badge-rejected {
+    background: #450a0a;
+    color: #ffffff;
+    border: 1px solid #000000;
+}
+
+.badge-pending {
+    background: #f8fafc;
+    color: #0f172a;
+    border: 1px solid #0f172a;
+}
+
+.badge-paid {
+    background: #dbeafe;
+    color: #1e3a8a;
+    border: 1px solid #93c5fd;
+}
+
+/* =========================================
+   ADMIN ACTION BUTTONS
+========================================= */
+
+.admin-table button {
+    transition: 0.2s ease;
+}
+
+.admin-table button:hover {
+    opacity: 0.85;
+    transform: translateY(-1px);
+}
+
+/* =========================================
+   LOADING AND ERROR
+========================================= */
+
+.loading,
+.error {
+    text-align: center;
+    padding: 45px 20px;
+    color: #6b7280;
+    font-size: 16px;
+}
+
+.loading {
+    font-weight: 600;
+}
+
+.error {
+    color: #dc2626;
+    font-weight: 600;
+    background: #fee2e2;
+    border-radius: 10px;
+}
+
+/* =========================================
+   PASS DETAILS MODAL
+========================================= */
+
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(15,23,42,0.55);
+    backdrop-filter: blur(4px);
+    overflow-y: auto;
+    padding: 30px 15px;
+}
+
+.modal-content {
+    background: #ffffff;
+    margin: 30px auto;
+    padding: 30px;
+    border-radius: 14px;
+    max-width: 600px;
+    width: 90%;
+    box-shadow: var(--shadow-hover);
+    animation: modalOpen 0.25s ease;
+}
+
+@keyframes modalOpen {
+    from {
+        opacity: 0;
+        transform: translateY(-15px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+    border-bottom: 1px solid #e5e7eb;
+    padding-bottom: 15px;
+}
+
+.modal-header h3 {
+    color: #1f2937;
+    font-size: 21px;
+}
+
+.modal-header button {
+    background: none;
+    border: none;
+    font-size: 26px;
+    cursor: pointer;
+    color: #6b7280;
+}
+
+.modal-header button:hover {
+    color: #dc2626;
+}
+
+.detail-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 13px 0;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.detail-label {
+    font-weight: 600;
+    color: #64748b;
+    font-size: 14px;
+}
+
+.detail-value {
+    font-weight: 500;
+    color: #1f2937;
+    font-size: 14px;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+/* =========================================
+   DOCUMENT PREVIEW
+========================================= */
+
+.doc-preview-list {
+    margin-top: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.doc-item {
+    padding: 15px;
+    background: #f8fafc;
+    border-radius: 8px;
+    display: flex;
+    align-items: flex-start;
+    gap: 15px;
+    border: 1px solid #e5e7eb;
+}
+
+.doc-item img {
+    object-fit: cover;
+}
+
+.doc-item a {
+    color: #2563eb;
+    text-decoration: none;
+    font-size: 13px;
+}
+
+.doc-item a:hover {
+    text-decoration: underline;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* =========================================
+   ANALYTICS CHARTS
+========================================= */
+
+#tab-analytics .card {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 25px;
+    box-shadow: var(--shadow);
+}
+
+#tab-analytics h3 {
+    color: #1f2937;
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 18px;
+}
+
+#tab-analytics canvas {
+    max-width: 100%;
+}
+
+/* =========================================
+   DIGITAL PASS PAGE
+========================================= */
+
+.digital-pass-card {
+    max-width: 750px;
+    margin: 30px auto;
+    padding: 30px;
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    border: 1px solid #e5e7eb;
+}
+
+.digital-pass-card .pass-header {
+    text-align: center;
+    padding-bottom: 20px;
+    border-bottom: 2px dashed #cbd5e1;
+}
+
+.digital-pass-card .pass-type-badge {
+    display: inline-block;
+    padding: 7px 14px;
+    border-radius: 20px;
+    background: #dbeafe;
+    color: #1d4ed8;
+    font-weight: 700;
+    font-size: 12px;
+}
+
+.digital-pass-card .pass-user-photo {
+    width: 100px;
+    height: 100px;
+    object-fit: cover;
+    border-radius: 50%;
+    margin: 15px auto;
+    display: block;
+    border: 4px solid #dbeafe;
+}
+
+.digital-pass-card .pass-body {
+    padding: 20px 0;
+}
+
+.digital-pass-card .pass-name {
+    font-size: 24px;
+    font-weight: 700;
+    text-align: center;
+    color: #1f2937;
+    margin-bottom: 8px;
+}
+
+.digital-pass-card .pass-id {
+    text-align: center;
+    color: #64748b;
+    margin-bottom: 20px;
+}
+
+.digital-pass-card .pass-details-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+}
+
+.digital-pass-card .detail-item {
+    padding: 12px;
+    background: #f8fafc;
+    border-radius: 8px;
+}
+
+.digital-pass-card .detail-label {
+    display: block;
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.digital-pass-card .detail-value {
+    color: #1f2937;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: left;
+}
+
+.digital-pass-card .route-path {
+    margin-top: 20px;
+    padding: 15px;
+    background: #eff6ff;
+    border-radius: 8px;
+    color: #1e40af;
+    font-weight: 600;
+}
+
+.digital-pass-card .qr-section {
+    text-align: center;
+    padding-top: 20px;
+    border-top: 2px dashed #cbd5e1;
+}
+
+.digital-pass-card .qr-placeholder {
+    width: 150px;
+    height: 150px;
+    margin: 15px auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f1f5f9;
+    border: 2px dashed #94a3b8;
+    border-radius: 8px;
+}
+
+.digital-pass-card .pending-overlay {
+    padding: 15px;
+    background: #fef3c7;
+    color: #92400e;
+    border-radius: 8px;
+    text-align: center;
+    font-weight: 700;
+}
+
+.digital-pass-card .pending-text {
+    color: #92400e;
+    font-size: 14px;
+    margin-top: 10px;
+}
+
+/* =========================================
+   PAYMENT PAGE
+========================================= */
+
+.payment-container {
+    max-width: 600px;
+    margin: 40px auto;
+    padding: 20px;
+}
+
+.payment-card {
+    background: #ffffff;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: var(--shadow);
+    text-align: center;
+}
+
+.payment-amount {
+    font-size: 32px;
+    font-weight: 800;
+    color: #15803d;
+    margin: 20px 0;
+}
+
+.payment-btn {
+    width: 100%;
+    padding: 14px;
+    background: #2563eb;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.payment-btn:hover {
+    background: #1d4ed8;
+}
+
+/* =========================================
+   LOGIN AND REGISTER PAGES
+========================================= */
+
+.auth-container {
+    min-height: 80vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 25px;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 450px;
+    padding: 35px;
+    background: #ffffff;
+    border-radius: 15px;
+    box-shadow: var(--shadow);
+}
+
+.auth-title {
+    text-align: center;
+    color: #1f2937;
+    font-size: 27px;
+    margin-bottom: 10px;
+}
+
+.auth-subtitle {
+    text-align: center;
+    color: #6b7280;
+    margin-bottom: 25px;
+}
+
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.auth-form input {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #d1d5db;
+    border-radius: 7px;
+    font-size: 14px;
+    outline: none;
+}
+
+.auth-form input:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.12);
+}
+
+.auth-btn {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: 7px;
+    background: #2563eb;
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.auth-btn:hover {
+    background: #1d4ed8;
+}
+
+.auth-footer {
+    text-align: center;
+    margin-top: 20px;
+    color: #64748b;
+    font-size: 14px;
+}
+
+.auth-footer a {
+    color: #2563eb;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+/* =========================================
+   ALERT MESSAGES
+========================================= */
+
+.alert {
+    padding: 14px 18px;
+    margin: 15px 0;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.alert-success {
+    background: #dcfce7;
+    color: #166534;
+    border: 1px solid #86efac;
+}
+
+.alert-danger {
+    background: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fca5a5;
+}
+
+.alert-warning {
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fcd34d;
+}
+
+.alert-info {
+    background: #dbeafe;
+    color: #1e40af;
+    border: 1px solid #93c5fd;
+}
+
+/* =========================================
+   COMMON BUTTONS
+========================================= */
+
+.btn {
+    display: inline-block;
+    padding: 11px 18px;
+    border: none;
+    border-radius: 7px;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+.btn-primary {
+    background: #2563eb;
+    color: #ffffff;
+}
+
+.btn-primary:hover {
+    background: #1d4ed8;
+}
+
+.btn-success {
+    background: #16a34a;
+    color: #ffffff;
+}
+
+.btn-success:hover {
+    background: #15803d;
+}
+
+.btn-danger {
+    background: #dc2626;
+    color: #ffffff;
+}
+
+.btn-danger:hover {
+    background: #b91c1c;
+}
+
+.btn-secondary {
+    background: #64748b;
+    color: #ffffff;
+}
+
+.btn-secondary:hover {
+    background: #475569;
+}
+
+/* =========================================
+   FOOTER
+========================================= */
+
+.footer {
+    width: 100%;
+    padding: 20px;
+    margin-top: 40px;
+    background: #1f2937;
+    color: #ffffff;
+    text-align: center;
+    font-size: 14px;
+}
+
+/* =========================================
+   RENEW PASS PAGE
+========================================= */
+
+.renewal-page {
+    background: #f4f7fb;
+}
+
+.renewal-page .container {
+    max-width: 1000px;
+    margin: 40px auto;
+}
+
+/* Renewal Header */
+
+.renewal-page .page-header {
+    text-align: center;
+    margin: 30px 0;
+}
+
+.renewal-page .page-title {
+    font-size: 32px;
+    font-weight: 700;
+    color: #1f2937;
+    margin-bottom: 10px;
+}
+
+.renewal-page .page-desc {
+    color: #6b7280;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+/* Renewal Card */
+
+.renewal-page .renewal-card {
+    background: #ffffff;
+    padding: 30px;
+    border-radius: 15px;
+    border: 1px solid #e5e7eb;
+    box-shadow: var(--shadow);
+    width: 100%;
+    max-width: 850px;
+    margin: 0 auto 30px;
+}
+
+.renewal-page .renewal-card h2 {
+    font-size: 23px;
+    color: #1e40af;
+    margin-bottom: 20px;
+}
+
+.renewal-page .renewal-card h3 {
+    font-size: 18px;
+    color: #2563eb;
+    margin: 25px 0 15px;
+}
+
+/* Current Pass Details */
+
+.renewal-page .pass-details {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+    padding: 20px;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 10px;
+    margin-bottom: 25px;
+}
+
+.renewal-page .pass-detail-item {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.renewal-page .pass-detail-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #64748b;
+}
+
+.renewal-page .pass-detail-value {
+    font-size: 15px;
+    font-weight: 700;
+    color: #1e293b;
+    overflow-wrap: anywhere;
+}
+
+/* Renewal Form */
+
+.renewal-page .renewal-form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.renewal-page .form-row {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+.renewal-page .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.renewal-page .form-group label {
+    color: #374151;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.renewal-page .form-control {
+    width: 100%;
+    min-height: 44px;
+    padding: 11px 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #1f2937;
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: 0.3s ease;
+}
+
+.renewal-page .form-control:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.12);
+}
+
+.renewal-page .form-control[readonly],
+.renewal-page .form-control:disabled {
+    background: #f1f5f9;
+    color: #64748b;
+    cursor: not-allowed;
+}
+
+.renewal-page textarea.form-control {
+    min-height: 100px;
+    resize: vertical;
+}
+
+/* Renewal Amount */
+
+.renewal-page .renewal-amount {
+    padding: 18px;
+    margin: 15px 0;
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
+.renewal-page .renewal-amount-label {
+    color: #166534;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.renewal-page .renewal-amount-value {
+    color: #15803d;
+    font-size: 25px;
+    font-weight: 800;
+}
+
+/* Renewal Buttons */
+
+.renewal-page .renewal-btn {
+    width: 100%;
+    padding: 14px 20px;
+    border: none;
+    border-radius: 8px;
+    background: #2563eb;
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+.renewal-page .renewal-btn:hover {
+    background: #1d4ed8;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 12px rgba(37,99,235,0.2);
+}
+
+.renewal-page .renewal-btn:disabled {
+    background: #94a3b8;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+/* Renewal Status */
+
+.renewal-page .renewal-status {
+    padding: 13px 16px;
+    margin: 15px 0;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.renewal-page .renewal-status.success {
+    color: #166534;
+    background: #dcfce7;
+    border: 1px solid #86efac;
+}
+
+.renewal-page .renewal-status.error {
+    color: #991b1b;
+    background: #fee2e2;
+    border: 1px solid #fca5a5;
+}
+
+.renewal-page .renewal-status.pending {
+    color: #92400e;
+    background: #fef3c7;
+    border: 1px solid #fcd34d;
+}
+
+/* Renewal Payment */
+
+.renewal-page #paypal-button-container {
+    width: 100%;
+    margin-top: 20px;
+}
+
+.renewal-page #payBtn {
+    width: 100%;
+    padding: 14px 20px;
+    background: #2563eb;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+.renewal-page #payBtn:hover:not(:disabled) {
+    background: #1d4ed8;
+}
+
+.renewal-page #payBtn:disabled {
+    background: #94a3b8;
+    cursor: not-allowed;
+}
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 768px) {
+
+    .container {
+        width: 95%;
+        margin: 25px auto;
+    }
+
+    .options-grid,
+    .page-header + .options-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .action-cards {
+        grid-template-columns: 1fr;
+        max-width: 450px;
+    }
+
+    .page-title {
+        font-size: 26px;
+    }
+
+    .navbar {
+        padding: 15px 3%;
+    }
+
+    .wide-card {
+        padding: 20px;
+    }
+
+    .wide-card .form-row {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    .wide-card .card-title {
+        font-size: 22px;
+    }
+
+    .center-layout .wide-card {
+        padding: 25px;
+    }
+
+    .center-layout .wide-card .form-row {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+    }
+
+    .stat-card {
+        padding: 20px;
+    }
+
+    .stat-value {
+        font-size: 27px;
+    }
+
+    #mainContent > .wide-card,
+    #mainContent > .card {
+        padding: 20px !important;
+    }
+
+    .tabs {
+        gap: 5px;
+    }
+
+    .tab-btn {
+        padding: 11px 12px;
+        font-size: 13px;
+    }
+
+    #tab-analytics > div {
+        grid-template-columns: 1fr !important;
+    }
+
+    .modal-content {
+        padding: 22px;
+    }
+
+    /* Digital Pass Responsive */
+
+    .digital-pass-card {
+        padding: 22px;
+    }
+
+    .digital-pass-card .pass-details-grid {
+        grid-template-columns: 1fr;
+    }
+
+    /* Renewal Responsive */
+
+    .renewal-page .renewal-card {
+        padding: 22px;
+    }
+
+    .renewal-page .form-row {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    .renewal-page .pass-details {
+        grid-template-columns: 1fr;
+    }
+
+    .renewal-page .page-title {
+        font-size: 27px;
+    }
+
+    /* Authentication Responsive */
+
+    .auth-card {
+        padding: 25px;
+    }
+
+    /* Payment Responsive */
+
+    .payment-container {
+        padding: 15px;
+    }
+}
+
+/* =========================================
+   MOBILE RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 600px) {
+
+    .options-grid,
+    .page-header + .options-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .navbar {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .nav-links {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .option-card {
+        padding: 25px 15px;
+    }
+
+    .page-title {
+        font-size: 24px;
+    }
+
+    .action-cards {
+        grid-template-columns: 1fr;
+    }
+
+    .action-cards .action-card {
+        padding: 30px 20px;
+    }
+
+    .card-title {
+        font-size: 20px;
+    }
+
+    .center-layout {
+        padding: 10px;
+    }
+
+    .wide-card {
+        padding: 15px;
+    }
+
+    .wide-card .card-title {
+        font-size: 20px;
+    }
+
+    .center-layout .wide-card {
+        padding: 18px;
+    }
+
+    .center-layout .wide-card .card-title {
+        font-size: 22px;
+    }
+
+    .center-layout .wide-card .card-subtitle {
+        font-size: 14px;
+    }
+
+    .center-layout .wide-card h3 {
+        font-size: 17px;
+    }
+
+    /* Manager Portal Mobile */
+
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .stat-card {
+        padding: 22px;
+    }
+
+    .stat-value {
+        font-size: 28px;
+    }
+
+    .tabs {
+        display: flex;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding-bottom: 5px;
+    }
+
+    .tab-btn {
+        flex-shrink: 0;
+        font-size: 12px;
+        padding: 12px;
+    }
+
+    .admin-table {
+        min-width: 750px;
+    }
+
+    .modal {
+        padding: 10px;
+    }
+
+    .modal-content {
+        width: 100%;
+        margin: 20px auto;
+        padding: 18px;
+    }
+
+    .detail-row {
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .detail-value {
+        text-align: left;
+    }
+
+    #adminSearch {
+        font-size: 13px;
+    }
+
+    /* Digital Pass Mobile */
+
+    .digital-pass-card {
+        padding: 17px;
+    }
+
+    .digital-pass-card .pass-name {
+        font-size: 21px;
+    }
+
+    .digital-pass-card .pass-details-grid {
+        grid-template-columns: 1fr;
+    }
+
+    /* Renewal Mobile */
+
+    .renewal-page .container {
+        width: 95%;
+        margin: 20px auto;
+    }
+
+    .renewal-page .renewal-card {
+        padding: 17px;
+    }
+
+    .renewal-page .page-title {
+        font-size: 23px;
+    }
+
+    .renewal-page .renewal-card h2 {
+        font-size: 20px;
+    }
+
+    .renewal-page .renewal-amount {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .renewal-page .renewal-amount-value {
+        font-size: 22px;
+    }
+
+    /* Authentication Mobile */
+
+    .auth-container {
+        padding: 15px;
+    }
+
+    .auth-card {
+        padding: 20px;
+    }
+
+    .auth-title {
+        font-size: 23px;
+    }
+
+    /* Footer Mobile */
+
+    .footer {
+        padding: 18px 12px;
+        font-size: 12px;
+    }
+}
+
+/* =========================================
+   DIGITAL PASS PRINT DESIGN
+========================================= */
+
+@media print {
+
+    body {
+        background: #ffffff;
+    }
+
+    .navbar,
+    .footer,
+    .no-print,
+    button {
+        display: none !important;
+    }
+
+    .digital-pass-card {
+        width: 100%;
+        max-width: 100%;
+        box-shadow: none;
+        border: 2px solid #333;
+        margin: 0;
+    }
+}
