@@ -495,6 +495,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         elif self.path == "/verify_payment":
             return self.verify_payment_logic(data)
 
+
+
     def verify_payment_logic(self, data):
         try:
             print(f"DEBUG: Verifying payment logic for user_id: {data.get('user_id')}")
