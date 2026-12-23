@@ -5,9 +5,11 @@ document.addEventListener('DOMContentLoaded', () => {
     // ===== LOGIN =====
     const loginForm = document.getElementById('loginForm');
 
+
     if (loginForm) {
         loginForm.addEventListener('submit', (e) => {
             e.preventDefault();
+
 
             const email = document.getElementById('username').value;
             const password = document.getElementById('password')?.value || "123";
@@ -61,7 +63,6 @@ document.addEventListener('DOMContentLoaded', () => {
 		})
 		.catch(err => console.error(err));
 	}
-
 
     // ===== REGISTER =====
     const registerForm = document.getElementById('registerForm');
