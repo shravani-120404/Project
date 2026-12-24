@@ -62,12 +62,14 @@ function getLastPass() {
 
     return passes[passes.length - 1]; // latest
 }
+
 function isExpired(passDate) {
     const today = new Date();
     const pass = new Date(passDate);
 
     return pass < today;
 }
+
 function renewPass() {
     const lastPass = getLastPass();
 
